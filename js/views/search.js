@@ -8,6 +8,7 @@ import {
   DEFAULT_PART_CODES,
   FILE_CHOICES,
   FILTER_IDS,
+  REQUIRED_FILTERS,
   SEASONS,
   SORTS,
   VIEWS,
@@ -856,8 +857,16 @@ export async function renderSearch(container, ctx, { query = "" } = {}) {
       list.replaceChildren(
         ...order.map((id, index) => {
           const name = t(`search.filter.${id}`);
-          const box = h("input", { type: "checkbox", checked: !hidden.has(id) });
-          box.addEventListener("change", () => (box.checked ? hidden.delete(id) : hidden.add(id)));
+          const required = REQUIRED_FILTERS.includes(id);
+          const box = h("input", {
+            type: "checkbox",
+            checked: required || !hidden.has(id),
+            disabled: required
+          });
+          box.addEventListener("change", () => {
+            if (required) return;
+            box.checked ? hidden.delete(id) : hidden.add(id);
+          });
           return h("li", { class: "customize-row", dataset: { id } },
             h("label", { class: "check-row" }, box, h("span", { text: name })),
             h("button", {

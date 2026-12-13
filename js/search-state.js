@@ -2,6 +2,8 @@
 import { KEY_MODES, KEY_TONICS } from "./score-meta.js";
 
 export const FILTER_IDS = ["liturgy", "date", "composer", "period", "count", "key", "venue", "part", "files"];
+// Always shown on Scores search (not hideable via 필터 사용자 지정).
+export const REQUIRED_FILTERS = ["count", "files"];
 // Score file filter (PRD RIGHT-005): "with" = has a score file, "without" = Information Only. null = both.
 export const FILE_CHOICES = ["with", "without"];
 export const SEASONS = ["advent", "christmas", "ordinary", "lent", "easter"];
@@ -252,9 +254,12 @@ export function clearFilter(state, id) {
 export function normalizeViewConfig(config) {
   const order = Array.isArray(config?.filters) ? config.filters.filter((id) => FILTER_IDS.includes(id)) : [];
   for (const id of FILTER_IDS) if (!order.includes(id)) order.push(id);
+  const hidden = Array.isArray(config?.hidden)
+    ? unique(config.hidden.filter((id) => FILTER_IDS.includes(id) && !REQUIRED_FILTERS.includes(id)))
+    : [];
   return {
     filters: unique(order),
-    hidden: Array.isArray(config?.hidden) ? unique(config.hidden.filter((id) => FILTER_IDS.includes(id))) : [],
+    hidden,
     sort: SORTS.includes(config?.sort) ? config.sort : "title",
     desc: config?.desc === true,
     view: VIEWS.includes(config?.view) ? config.view : "index"
