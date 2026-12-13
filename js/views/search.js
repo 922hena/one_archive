@@ -22,7 +22,7 @@ import {
   searchFilters,
   searchQuery
 } from "../search-state.js";
-import { roleLabel, roleViewLabel } from "./layouts.js";
+import { partListLabel } from "./layouts.js";
 import { keyLabel, openAttachFile, openScoreDetails, openScoreHistory, periodName } from "./library.js";
 import { massTitle } from "./mass.js";
 import { openViewer, thumbnailImage } from "./viewer.js";
@@ -175,7 +175,7 @@ async function openAddToMissa(ctx, row, roleById) {
       slots.length
         ? h("ul", { class: "plain-list" },
             slots.map((slot) => {
-              const itemName = slot.display_name || roleLabel(roleById.get(slot.role_id)) || t("mass.unnamedItem");
+              const itemName = partListLabel(roleById.get(slot.role_id), slot.display_name) || t("mass.unnamedItem");
               const linked = (slot.mass_music_entries ?? []).some((entry) => entry.owned_score_id === row.score_id);
               let action = linkedMark();
               if (!linked) {
@@ -249,8 +249,7 @@ export async function renderSearch(container, ctx, { query = "" } = {}) {
   const roleById = new Map(roles.map((role) => [role.id, role]));
   const placeById = new Map(places.map((place) => [place.id, place]));
   const lookups = { composers: null, observances: null };
-  const partName = (role) =>
-    (getLocale() === "ko" ? roleViewLabel(role) : roleLabel(role)) || t("mass.unnamedItem");
+  const partName = (role) => partListLabel(role) || t("mass.unnamedItem");
 
   // ---------------------------------------------------------------- page parts
   const targetButtons = ["scores", "history"].map((target) =>
@@ -1168,7 +1167,7 @@ export async function renderSearch(container, ctx, { query = "" } = {}) {
 
   function historyRow(row) {
     const title = displayScoreTitle(scoreOf(row));
-    const part = row.part_display_name || partName(roleById.get(row.role_id));
+    const part = partListLabel(roleById.get(row.role_id), row.part_display_name);
     return h("li", { class: "history-result" },
       h("a", { href: `#/mass/${row.mass_event_id}`, class: "history-link" },
         h("span", { class: "history-date num", lang: "ko", text: formatShortDate(row.local_date) }),

@@ -27,7 +27,7 @@ import {
   hasScoreFile,
   infoOnlyTag
 } from "../ui.js";
-import { roleChecklist, layoutSelection, roleLabel, confirmParts } from "./layouts.js";
+import { roleChecklist, layoutSelection, partListLabel, confirmParts } from "./layouts.js";
 import { partNumber, sortedParts } from "../music-parts.js";
 import {
   deletionGroups,
@@ -854,7 +854,7 @@ export async function renderMass(container, ctx, { id }) {
   const musicRows = slots.flatMap((slot, index) => {
     const role = roleById.get(slot.role_id);
     const number = partNumber(index);
-    const itemName = slot.display_name || roleLabel(role) || t("mass.unnamedItem");
+    const itemName = partListLabel(role, slot.display_name) || t("mass.unnamedItem");
     const entries = slot.mass_music_entries ?? [];
     const slotActions = [
       {
@@ -897,9 +897,8 @@ export async function renderMass(container, ctx, { id }) {
           ? h(
               "span",
               { class: "music-role", translate: "no" },
-              // Official Latin (or EN/KO fallback) on top; the member's display memo underneath.
-              h("span", { class: "music-role-primary", text: roleLabel(role) || t("mass.unnamedItem") }),
-              slot.display_name ? h("small", { text: slot.display_name }) : null
+              // Korean UI shows the view name (or a custom memo); English keeps Latin/EN.
+              h("span", { class: "music-role-primary", text: partListLabel(role, slot.display_name) || t("mass.unnamedItem") })
             )
           : blank(),
         entry

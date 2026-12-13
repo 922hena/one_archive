@@ -1,4 +1,4 @@
-import { getLocale, t } from "../i18n.js";
+import { t } from "../i18n.js";
 import { formatBytes, formatDateTime, formatLongDate, formatShortDate, formatTime } from "../format.js";
 import { validateFile, detectMime, cleanupStaleUploads, MAX_FILE_BYTES } from "../upload.js";
 import { uploadPreparedScore, RETRY_DELAYS_MS } from "../upload-prepared.js";
@@ -11,7 +11,7 @@ import { openViewer } from "./viewer.js";
 import { openPageEditor } from "./page-editor.js";
 import { fileProblemMessage, pageRow, photoSourceButtons } from "./page-list.js";
 import { openPhotoEditor } from "./photo-editor.js";
-import { roleLabel, roleViewLabel } from "./layouts.js";
+import { partListLabel } from "./layouts.js";
 import {
   DIFFICULTY_LEVELS,
   KEY_MODES,
@@ -64,7 +64,7 @@ function performanceList(ctx, score) {
           ? rows.map((row) =>
               h("li", { class: "history-row" },
                 h("span", { class: "history-date num", lang: "ko", text: formatShortDate(row.local_date) }),
-                h("span", { class: "history-part", translate: "no", text: row.part_display_name || (getLocale() === "ko" ? roleViewLabel(roleById.get(row.role_id)) : roleLabel(roleById.get(row.role_id))) || "—" }),
+                h("span", { class: "history-part", translate: "no", text: partListLabel(roleById.get(row.role_id), row.part_display_name) || "—" }),
                 h("span", { class: "history-place", translate: "no", text: row.venue_label || "—" }),
                 row.note ? h("span", { class: "history-note", translate: "no", text: row.note }) : null
               )
@@ -728,7 +728,7 @@ export async function openScoreDetails(ctx, scoreOrId) {
         ? usage.map((entry) => {
             const slot = entry.mass_music_slots;
             const mass = slot?.mass_events;
-            const itemName = slot?.display_name || roleLabel(roleById.get(slot?.role_id)) || t("mass.unnamedItem");
+            const itemName = partListLabel(roleById.get(slot?.role_id), slot?.display_name) || t("mass.unnamedItem");
             if (!mass?.id) return h("li", { class: "list-row" }, h("span", { class: "list-main", translate: "no", text: itemName }));
             return h("li", { class: "list-row" },
               h("a", { href: `#/mass/${mass.id}`, class: "list-main", onclick: () => close() },

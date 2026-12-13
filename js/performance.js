@@ -4,8 +4,14 @@ import { partNumber, sortedParts } from "./music-parts.js";
 
 function roleName(role) {
   if (!role) return "";
-  // Prefer Latin; when missing (e.g. Recessional), Korean UI uses name_ko over English.
-  return role.name_la || role.name_ko || role.name_en || "";
+  // Prefer Korean view name so the lineup matches 미사 음악 구성.
+  return role.name_ko || role.name_la || role.name_en || "";
+}
+
+function slotLabel(slot, role) {
+  const custom = String(slot?.display_name ?? "").trim();
+  if (custom && ![role?.name_la, role?.name_ko, role?.name_en].includes(custom)) return custom;
+  return roleName(role);
 }
 
 // Songs in the order of the Missa: the official Music Parts order, then link order. A song's number is
@@ -26,7 +32,7 @@ export function setlistFromMass(mass, roles = []) {
       songs.push({
         key: entry.id,
         number: partNumber(index),
-        label: slot.display_name || roleName(role) || "",
+        label: slotLabel(slot, role) || "",
         score: entry.owned_scores,
         files
       });

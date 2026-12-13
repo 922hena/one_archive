@@ -50,11 +50,11 @@ test("songs keep the liturgical order even when saved sort_order says otherwise,
   assert.deepEqual(songs.map((song) => song.number), ["01", "03", "03", "04"]);
 });
 
-test("labels prefer the user's name, then Latin, then English, then Korean", () => {
+test("labels prefer the user's name, then Korean, then Latin, then English", () => {
   const songs = setlistFromMass(mass, roles);
   assert.equal(songs.find((song) => song.key === "g1").label, "Gloria");
   assert.equal(songs.find((song) => song.key === "k1").label, "Kyrie (Missa brevis)");
-  assert.equal(songs.find((song) => song.key === "e1").label, "Entrance");
+  assert.equal(songs.find((song) => song.key === "e1").label, "입당");
   const korean = setlistFromMass(
     { mass_music_slots: [{ id: "x", role_id: "r-ko", mass_music_entries: [entry("a", 0, [file("fa")])] }] },
     [{ id: "r-ko", slot_no: 1, name_ko: "입당" }]

@@ -10,7 +10,7 @@ export function roleLabel(role) {
   return role.name_la || role.name_en || role.name_ko || "";
 }
 
-// Music Parts checklist "보기": Korean first. Latin stays in the rename box.
+// Music Parts checklist "보기": Korean first.
 const ROLE_VIEW_KO = {
   prelude: "전주",
   entrance: "입당성가",
@@ -38,32 +38,48 @@ export function roleViewLabel(role) {
   return ROLE_VIEW_KO[role.code] || role.name_ko || roleLabel(role);
 }
 
-function boxLabel(role) {
-  // Official Latin (or Recessional EN) shown in the square input.
-  return roleLabel(role);
+// Default label in the rename box: Korean UI uses the view name; English keeps Latin/EN.
+function defaultPartName(role) {
+  if (!role) return "";
+  return getLocale() === "ko" ? roleViewLabel(role) : roleLabel(role);
+}
+
+function isOfficialPartName(role, value) {
+  const name = String(value ?? "").trim();
+  if (!name || !role) return false;
+  return [role.name_la, role.name_ko, role.name_en, ROLE_VIEW_KO[role.code], roleLabel(role), roleViewLabel(role)]
+    .filter(Boolean)
+    .some((official) => String(official).trim() === name);
 }
 
 function readDisplayName(inputValue, role) {
   const value = String(inputValue ?? "").trim();
-  const latin = boxLabel(role);
-  if (!value || value === latin) return null;
+  if (!value || isOfficialPartName(role, value)) return null;
   return value;
 }
 
 function inputValueFor(role, displayName) {
   const custom = String(displayName ?? "").trim();
-  return custom || boxLabel(role);
+  if (custom && !isOfficialPartName(role, custom)) return custom;
+  return defaultPartName(role);
+}
+
+// List / confirm / Missa row label: custom memo, else Korean view name in ko UI.
+export function partListLabel(role, displayName) {
+  const custom = String(displayName ?? "").trim();
+  if (custom && !isOfficialPartName(role, custom)) return custom;
+  return defaultPartName(role);
 }
 
 // Music Parts editor: the official candidates in the official order.
-// Rows: check | number | Korean view name | Latin (or custom) rename box.
+// Rows: check | number | Korean view name | rename box (Korean by default; custom memo optional).
 // The chosen parts are saved in that order, numbered 1..n. selected: Map(role_id -> display_name|null).
 export function roleChecklist(roles, { selected = new Map(), locked = new Set(), labels = {} } = {}) {
   const text = { hint: "roles.hint", selectAll: "roles.selectAll", clearAll: "roles.clearAll", ...labels };
   const rows = roles.map((role) => {
     const isLocked = locked.has(role.id);
     const viewName = roleViewLabel(role);
-    const latin = boxLabel(role);
+    const defaultName = defaultPartName(role);
     const checkbox = h("input", {
       type: "checkbox",
       checked: selected.has(role.id) || isLocked,
@@ -74,14 +90,14 @@ export function roleChecklist(roles, { selected = new Map(), locked = new Set(),
       type: "text",
       class: "role-rename",
       maxlength: 100,
-      placeholder: latin,
+      placeholder: defaultName,
       value: inputValueFor(role, selected.get(role.id)),
       "aria-label": t("roles.renameLabel", { name: viewName })
     });
     nameInput.disabled = !checkbox.checked;
     checkbox.addEventListener("change", () => {
       nameInput.disabled = !checkbox.checked;
-      if (checkbox.checked && !nameInput.value.trim()) nameInput.value = latin;
+      if (checkbox.checked && !nameInput.value.trim()) nameInput.value = defaultName;
       renderCount();
     });
     const element = h(
@@ -107,7 +123,7 @@ export function roleChecklist(roles, { selected = new Map(), locked = new Set(),
     for (const row of rows) {
       if (row.checkbox.disabled) continue;
       row.checkbox.checked = map.has(row.role.id);
-      row.nameInput.value = map.has(row.role.id) ? inputValueFor(row.role, map.get(row.role.id)) : boxLabel(row.role);
+      row.nameInput.value = map.has(row.role.id) ? inputValueFor(row.role, map.get(row.role.id)) : defaultPartName(row.role);
       row.nameInput.disabled = !row.checkbox.checked;
       row.element.classList.toggle("is-off", !row.checkbox.checked);
     }
@@ -166,7 +182,7 @@ export function confirmParts(items, roles, { title = t("parts.confirmTitle"), le
             items.map((item, index) =>
               h("li", { class: "parts-order-row" },
                 h("span", { class: "music-no num", text: partNumber(index) }),
-                h("span", { class: "parts-order-name", translate: "no", text: item.display_name || roleViewLabel(roleById.get(item.role_id)) })
+                h("span", { class: "parts-order-name", translate: "no", text: partListLabel(roleById.get(item.role_id), item.display_name) })
               )
             )
           )
@@ -269,7 +285,7 @@ function openConnect(ctx, layout, roles) {
         plan.items.map((item, index) =>
           h("li", { class: "parts-order-row" },
             h("span", { class: "music-no num", text: partNumber(index) }),
-            h("span", { class: "parts-order-name", translate: "no", text: item.display_name || roleViewLabel(roleById.get(item.role_id)) })
+            h("span", { class: "parts-order-name", translate: "no", text: partListLabel(roleById.get(item.role_id), item.display_name) })
           )
         )
       ),

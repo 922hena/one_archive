@@ -286,7 +286,7 @@ Object.assign(ko.places, {
 });
 
 Object.assign(ko.roles, {
-  hint: "이름을 비우면 공식 이름을 사용합니다.",
+  hint: "왼쪽은 한글 보기입니다. 네모 칸에 다른 이름을 적으면 그 이름만 저장됩니다. 비우거나 그대로 두면 한글 이름을 씁니다.",
   selectAll: "모두 선택",
   clearAll: "모두 해제",
   renameLabel: "{name} 표시 이름",
