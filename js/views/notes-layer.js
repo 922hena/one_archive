@@ -20,9 +20,9 @@ import { loadNotes, saveNotes } from "../notes-store.js";
 const PREFS_KEY = "yearscore-perform-notes";
 const SAVE_DELAY_MS = 600;
 const ERASER_RADIUS = 0.012; // fraction of the page width
-const PEN_ALPHA = 0.78;
-const HIGHLIGHT_ALPHA = 0.28;
-const SWATCH_ALPHA = 0.72;
+const PEN_ALPHA = 0.94;
+const HIGHLIGHT_ALPHA = 0.34;
+const SWATCH_ALPHA = 0.86;
 const CONFIRM_MS = 3000;
 
 const COLOR_NAMES = ["black", "red", "blue", "green", "yellow"];
