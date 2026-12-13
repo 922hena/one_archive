@@ -21,7 +21,9 @@ export default {
     search: "Search",
     searchHint: "Scores",
     musicParts: "Music Parts",
-    musicPartsHint: "Choose parts and connect to a date"
+    musicPartsHint: "Save which parts of this Missa are sung or played.",
+    history: "History",
+    historyHint: "Records by date"
   },
   nav: {
     home: "Calendar",

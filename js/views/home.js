@@ -69,33 +69,20 @@ function todayArea({ selected, today, observances, masses }) {
 const ICONS = {
   add: '<path d="M12 5v14M5 12h14"/>',
   search: '<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>',
-  parts: '<path d="M9 6h11M9 12h11M9 18h11"/><path d="M4 6h1M4 12h1M4 18h1"/>'
+  parts: '<path d="M9 6h11M9 12h11M9 18h11"/><path d="M4 6h1M4 12h1M4 18h1"/>',
+  history: '<circle cx="12" cy="12" r="8"/><path d="M12 8v4l2.5 1.5"/>'
 };
 
-// Slim full-width entry under the two Quick cards.
-function quickRow(icon, title, hint, href) {
+// Equal compact Quick Action tiles in one row.
+function quickTile({ icon, title, hint, href, onclick }) {
   const iconBox = h("span", { class: "quick-icon", "aria-hidden": "true" });
   iconBox.innerHTML = `<svg class="tab-icon" viewBox="0 0 24 24">${ICONS[icon]}</svg>`;
-  return h("a", { href, class: "quick-row" },
-    iconBox,
-    h("span", { class: "quick-row-text" },
-      h("span", { class: "quick-title", text: title }),
-      h("span", { class: "quick-hint", text: hint })
-    ),
-    h("span", { class: "row-chevron", "aria-hidden": "true", text: "›" })
+  const copy = h("span", { class: "quick-copy" },
+    h("span", { class: "quick-title", text: title }),
+    h("span", { class: "quick-hint", text: hint })
   );
-}
-
-function quickCard(icon, title, hint, onclick) {
-  const iconBox = h("span", { class: "quick-icon", "aria-hidden": "true" });
-  iconBox.innerHTML = `<svg class="tab-icon" viewBox="0 0 24 24">${ICONS[icon]}</svg>`;
-  return h("button", { type: "button", class: "quick-card", onclick },
-    iconBox,
-    h("span", {},
-      h("span", { class: "quick-title", text: title }),
-      h("span", { class: "quick-hint", text: hint })
-    )
-  );
+  if (href) return h("a", { href, class: "quick-card" }, iconBox, copy);
+  return h("button", { type: "button", class: "quick-card", onclick }, iconBox, copy);
 }
 
 export async function renderHome(container, ctx, { date }) {
@@ -134,10 +121,31 @@ export async function renderHome(container, ctx, { date }) {
       }),
       h("h2", { class: "quick-head", text: t("home.quickActions") }),
       h("div", { class: "quick-grid" },
-        quickCard("add", t("home.addScore"), t("home.addScoreHint"), () => openUploadDialog(ctx)),
-        quickCard("search", t("home.search"), t("home.searchHint"), () => ctx.navigate("#/search"))
-      ),
-      quickRow("parts", t("home.musicParts"), t("home.musicPartsHint"), "#/layouts")
+        quickTile({
+          icon: "add",
+          title: t("home.addScore"),
+          hint: t("home.addScoreHint"),
+          onclick: () => openUploadDialog(ctx)
+        }),
+        quickTile({
+          icon: "search",
+          title: t("home.search"),
+          hint: t("home.searchHint"),
+          href: "#/search"
+        }),
+        quickTile({
+          icon: "parts",
+          title: t("home.musicParts"),
+          hint: t("home.musicPartsHint"),
+          href: "#/layouts"
+        }),
+        quickTile({
+          icon: "history",
+          title: t("home.history"),
+          hint: t("home.historyHint"),
+          href: "#/search?t=history"
+        })
+      )
     )
   );
 }

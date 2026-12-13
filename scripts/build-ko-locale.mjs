@@ -15,7 +15,7 @@ Object.assign(ko.home, {
   calendarTitle: "전례력",
   today: "오늘",
   selected: "선택한 날짜",
-  addMass: "+ 오늘의 미사음악 저장",
+  addMass: "+ 오늘 미사음악 저장",
   addMassLabel: "미사음악 추가",
   noMass: "이 날짜에 예정된 미사가 없습니다.",
   quickActions: "바로가기",
@@ -24,7 +24,9 @@ Object.assign(ko.home, {
   search: "검색",
   searchHint: "악보",
   musicParts: "미사 음악 구성",
-  musicPartsHint: "이 미사에서 음악으로 진행되는 부분을 고릅니다."
+  musicPartsHint: "이 미사에서 음악으로 진행되는 부분을 저장합니다.",
+  history: "기록",
+  historyHint: "날짜별 기록"
 });
 
 Object.assign(ko.nav, {
@@ -335,7 +337,7 @@ Object.assign(ko.layouts, {
   choose: "저장된 구성",
   newOption: "+ 새 구성",
   delete: "구성 삭제",
-  lead: "이 미사에서 음악으로 진행되는 부분을 고릅니다.",
+  lead: "이 미사에서 음악으로 진행되는 부분을 저장합니다.",
   new: "새 구성",
   newTitle: "새 구성",
   editTitle: "구성 편집",
