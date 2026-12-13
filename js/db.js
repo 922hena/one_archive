@@ -1,5 +1,6 @@
 import { CACHE_SECONDS, SCORE_BUCKET } from "./upload-prepared.js";
-import { compareMasses, todayIso } from "./format.js";
+import { compareMasses, liturgicalDayKey, todayIso } from "./format.js";
+import { getLocale } from "./i18n.js";
 import { comparePages } from "./pages.js";
 import { liturgyFields, needsLiturgyRefresh, occurrenceDates, occurrenceWindow } from "./recurrence.js";
 import { isMissingRelation } from "./errors.js";
@@ -725,14 +726,30 @@ export function createDb(supabase) {
 
   async function observanceNames() {
     const rows = await run(
-      supabase.from("liturgical_observances").select("name_en,name_ko,season_code").eq("calendar_code", "KR").limit(2000)
+      supabase
+        .from("liturgical_observances")
+        .select("name_en,name_ko,season_code,calendar_date")
+        .eq("calendar_code", "KR")
+        .limit(2000)
     );
+    const preferKo = getLocale() === "ko";
     const names = new Map();
     for (const row of rows) {
-      const name = row.name_en?.trim() || row.name_ko?.trim();
-      if (name && !names.has(name)) names.set(name, { name, season_code: row.season_code });
+      // Korean UI lists official Korean titles; English locale keeps name_en when present.
+      const name = preferKo
+        ? (row.name_ko?.trim() || row.name_en?.trim())
+        : (row.name_en?.trim() || row.name_ko?.trim());
+      if (!name) continue;
+      const sortKey = liturgicalDayKey(row.calendar_date);
+      const existing = names.get(name);
+      // Earliest liturgical-year date for this title (대림 제1주일 first).
+      if (!existing || sortKey < existing.sortKey) {
+        names.set(name, { name, season_code: row.season_code, sortKey });
+      }
     }
-    return [...names.values()].sort((a, b) => a.name.localeCompare(b.name, "en"));
+    return [...names.values()].sort(
+      (a, b) => a.sortKey - b.sortKey || a.name.localeCompare(b.name, preferKo ? "ko" : "en")
+    );
   }
 
   async function searchView() {

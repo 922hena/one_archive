@@ -249,7 +249,6 @@ function dayPanel(ctx, { selected, observances, masses, roles, layouts, venues }
     h("div", { class: "section-bar" },
       h("h2", { text: t("calendar.massesHead") }),
       h("div", { class: "section-actions" },
-        h("a", { href: "#/layouts", class: "ghost-button" }, t("calendar.layoutLink")),
         h("button", { type: "button", class: "ghost-button", onclick: () => performDate(ctx, masses, roles) }, t("perform.dateButton")),
         h("button", {
           type: "button",
@@ -269,33 +268,21 @@ function dayPanel(ctx, { selected, observances, masses, roles, layouts, venues }
   );
 }
 
+// Date route is the Missa save/manage screen for one day — calendar stays on Home only.
 export async function renderCalendar(container, ctx, { date }) {
-  const today = todayIso();
-  const selected = parseIsoDate(date) ? date : today;
-  const { year, month } = parseIsoDate(selected);
-  const gridWeeks = monthGrid(year, month);
-  const gridStart = gridWeeks[0][0].iso;
-  const gridEnd = gridWeeks[gridWeeks.length - 1][6].iso;
+  const selected = parseIsoDate(date) ? date : todayIso();
 
-  await ctx.db.ensureOccurrences(gridStart, gridEnd);
-  const [observances, massDates, masses, roles, layouts, venues] = await Promise.all([
-    ctx.db.observancesBetween(gridStart, gridEnd),
-    ctx.db.massDatesBetween(gridStart, gridEnd),
+  await ctx.db.ensureOccurrences(selected, selected);
+  const [observances, masses, roles, layouts, venues] = await Promise.all([
+    ctx.db.observancesBetween(selected, selected),
     ctx.db.massesOn(selected),
     ctx.db.roles(),
     ctx.db.layouts(),
     ctx.db.usedVenues()
   ]);
-  const observancesByDate = groupBy(observances, "calendar_date");
-  const massesByDate = groupBy(massDates, "local_date");
 
   container.append(
-    h("section", { class: "page-head" },
-      h("h1", { text: t("calendar.pageTitle") })
-    ),
-    h("div", { class: "calendar-layout" },
-      calendarCard(ctx, { year, month, selected, today, observancesByDate, massesByDate }),
-      dayPanel(ctx, { selected, observances: observancesByDate.get(selected) ?? [], masses, roles, layouts, venues })
-    )
+    h("a", { href: `#/home/${selected}`, class: "back-link" }, t("mass.backToCalendar")),
+    dayPanel(ctx, { selected, observances, masses, roles, layouts, venues })
   );
 }

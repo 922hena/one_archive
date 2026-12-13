@@ -31,7 +31,6 @@ import { pdfFirstPageCanvas, thumbnailFromCanvas } from "../upload-prepare.js";
 const SHEET_QUERY = "(max-width: 767px)";
 // Filters about the Scores themselves; History lists played records, so they are not shown there.
 const SCORES_ONLY = ["count", "files"];
-const MAX_OBSERVANCES_SHOWN = 60;
 const THUMB_FAILED_KEY = "yearscore-thumb-failed";
 const THUMB_RETRY_MS = 24 * 60 * 60 * 1000;
 
@@ -565,13 +564,18 @@ export async function renderSearch(container, ctx, { query = "" } = {}) {
     function draw() {
       const all = lookups.observances ?? [];
       const needle = find.value.trim().toLowerCase();
-      const names = uniqueValues([...state.observances, ...all.map((item) => item.name)]);
+      // Keep Advent→… liturgical order from the lookup; append any selected names not in the list.
+      const names = uniqueValues([...all.map((item) => item.name), ...state.observances]);
       const shown = names.filter((name) => state.observances.includes(name) || !needle || name.toLowerCase().includes(needle));
       listBox.replaceChildren(
         shown.length
           ? checkGroup(
               null,
-              shown.slice(0, MAX_OBSERVANCES_SHOWN).map((name) => ({ value: name, label: name, lang: "en" })),
+              shown.map((name) => ({
+                value: name,
+                label: name,
+                lang: getLocale() === "ko" ? "ko" : "en"
+              })),
               state.observances,
               (values) => {
                 state.observances = values;

@@ -62,6 +62,16 @@ export function formatShortDate(iso, { weekday = true } = {}) {
   return weekday ? `${date}(${weekdayShort(weekdayIndex(iso))})` : date;
 }
 
+// Sort key from Advent (≈ Nov 27) through the liturgical year, then Ordinary Time after Pentecost.
+export function liturgicalDayKey(iso) {
+  const parts = parseIsoDate(iso);
+  if (!parts) return Number.MAX_SAFE_INTEGER;
+  const md = parts.month * 100 + parts.day;
+  const adventStart = 1127;
+  if (md >= adventStart) return md - adventStart;
+  return 1231 - adventStart + 1 + (md - 101);
+}
+
 // First Sunday of Advent (대림 제1주일): Sunday from Nov 27 through Dec 3.
 export function firstSundayOfAdvent(year) {
   for (let day = 27; day <= 30; day++) {

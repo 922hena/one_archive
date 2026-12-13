@@ -792,7 +792,7 @@ export async function renderMass(container, ctx, { id }) {
   if (!mass) {
     container.append(
       h("p", { class: "empty", text: t("mass.notFound") }),
-      h("a", { href: "#/date", class: "link-button" }, t("mass.backToCalendar"))
+      h("a", { href: "#/home", class: "link-button" }, t("mass.backToCalendar"))
     );
     return;
   }

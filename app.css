@@ -126,17 +126,17 @@ button:disabled { opacity: 0.45; cursor: not-allowed; }
 .color-dot.is-white { box-shadow: inset 0 0 0 1px #8f9290; }
 .cal-day.is-selected .color-dot { box-shadow: 0 0 0 1px #fff; }
 
-.date-title { margin: 0; font-size: 1.36rem; letter-spacing: -0.035em; font-weight: 700; }
-.liturgy-line { margin: 6px 0 0; font-size: 1.05rem; display: flex; align-items: center; gap: 8px; }
-.liturgy-line .color-dot { width: 10px; height: 10px; }
-.liturgy-line.is-unknown { color: var(--muted); }
+.date-title { margin: 0; font-size: 23px; line-height: 32px; letter-spacing: -0.015em; font-weight: 600; }
+.liturgy-line { margin: 6px 0 0; font-size: 32px; line-height: 44px; display: flex; align-items: center; gap: 8px; font-weight: 600; }
+.liturgy-line .color-dot { width: 14px; height: 14px; }
+.liturgy-line.is-unknown { color: var(--muted); font-size: 14px; line-height: 21px; font-weight: 400; }
 .source { margin: 6px 0 0; font-size: 0.78rem; color: var(--faint); }
 
 /* mass detail */
 .mass-head { padding-bottom: 6px; }
 .back-link { display: inline-block; margin-bottom: 12px; font-size: 0.88rem; color: var(--muted); text-decoration: none; }
 .back-link:hover { color: var(--ink); }
-.mass-head .date-title { font-size: 1rem; color: var(--muted); font-weight: 500; }
+.mass-head .date-title { font-size: 23px; line-height: 32px; color: var(--oa-black); font-weight: 600; }
 .mass-head h1 { margin: 2px 0 0; font-size: 1.7rem; letter-spacing: -0.035em; display: flex; align-items: baseline; gap: 12px; }
 .mass-head h1 .time { font-size: 1.1rem; color: var(--muted); font-weight: 500; }
 .notes { margin: 8px 0 0; padding: 8px 10px; background: var(--soft); border-radius: var(--radius); white-space: pre-wrap; font-size: 0.9rem; }
@@ -441,7 +441,7 @@ button:disabled { opacity: 0.45; cursor: not-allowed; }
   .score-table td::before { content: attr(data-label); color: var(--muted); font-size: 0.8rem; text-align: left; }
   .score-table td.is-actions { justify-content: flex-start; flex-wrap: wrap; padding-top: 6px; }
   .score-table td.is-actions::before { content: none; }
-  .date-title { font-size: 1.12rem; }
+  .date-title { font-size: 23px; line-height: 32px; }
   .page-row { flex-wrap: wrap; }
   .page-row .list-main { min-width: 120px; }
   .page-actions { width: 100%; justify-content: flex-end; }
@@ -519,9 +519,10 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--oa-black); }
 .lead { font-size: 14px; line-height: 21px; color: var(--muted); }
 .section-head, .section-bar { border-bottom-color: var(--oa-line); }
 .section-head, .section-bar h2 { font-size: 17px; line-height: 24px; font-weight: 600; }
-.date-title { font-size: 20px; line-height: 28px; font-weight: 600; color: var(--oa-black); letter-spacing: -0.015em; }
-.liturgy-line { font-size: 17px; line-height: 24px; font-weight: 600; color: var(--oa-black); }
-.liturgy-line.is-unknown { color: var(--muted); font-weight: 400; font-size: 14px; }
+.date-title { font-size: 23px; line-height: 32px; font-weight: 600; color: var(--oa-black); letter-spacing: -0.015em; }
+.liturgy-line { font-size: 32px; line-height: 44px; font-weight: 600; color: var(--oa-black); }
+.liturgy-line.is-unknown { color: var(--muted); font-weight: 400; font-size: 14px; line-height: 21px; }
+.liturgy-line .color-dot { width: 14px; height: 14px; }
 .source { font-size: 12px; color: var(--muted); }
 .source-link { display: inline-flex; align-items: center; gap: 3px; }
 .source-ext { display: inline-flex; flex-shrink: 0; }
@@ -608,8 +609,8 @@ p.today-masses { margin-top: 4px; }
 /* Mass detail */
 .mass-head { padding-bottom: 0; }
 .mass-head .page-title { font-size: 17px; line-height: 24px; }
-.mass-head .date-title { margin: 8px 0 0; font-size: 20px; line-height: 28px; color: var(--oa-black); font-weight: 600; }
-.mass-head .liturgy-line { margin: 4px 0 0; }
+.mass-head .date-title { margin: 8px 0 0; font-size: 23px; line-height: 32px; color: var(--oa-black); font-weight: 600; }
+.mass-head .liturgy-line { margin: 4px 0 0; font-size: 32px; line-height: 44px; }
 .back-link { display: inline-flex; align-items: center; min-height: 44px; margin-bottom: 0; font-size: 14px; }
 .mass-card { margin-top: 24px; padding: 20px; border: 1px solid var(--oa-line); border-radius: var(--radius-card); }
 .mass-card-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
