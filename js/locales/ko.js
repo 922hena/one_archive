@@ -507,7 +507,7 @@ export default {
     customizeSaved: "필터를 저장했습니다.",
     customizeFailed: "필터를 저장하지 못했습니다.",
     filter: {
-      liturgy: "전례시기·대축일",
+      liturgy: "전례시기",
       date: "날짜",
       composer: "작곡가",
       period: "음악사시대",

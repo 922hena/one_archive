@@ -517,7 +517,7 @@ export default {
     customizeSaved: "Filters saved.",
     customizeFailed: "Couldn't save the filters.",
     filter: {
-      liturgy: "Liturgical Seasons & Feasts",
+      liturgy: "Liturgical Seasons",
       date: "Date",
       composer: "Composer",
       period: "Musical Period",
