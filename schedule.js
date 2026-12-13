@@ -22,6 +22,33 @@ const resetMessage = document.querySelector("#reset-message");
 const newPasswordInput = document.querySelector("#new-password");
 const newPasswordCheck = document.querySelector("#new-password-check");
 
+// Email only (never the password) so the member does not retype it on this device.
+const REMEMBER_EMAIL_KEY = "yearscore-remember-email";
+
+function readRememberedEmail() {
+  try {
+    return String(localStorage.getItem(REMEMBER_EMAIL_KEY) ?? "").trim();
+  } catch {
+    return "";
+  }
+}
+
+function rememberEmail(email) {
+  const value = String(email ?? "").trim();
+  try {
+    if (value) localStorage.setItem(REMEMBER_EMAIL_KEY, value);
+    else localStorage.removeItem(REMEMBER_EMAIL_KEY);
+  } catch {
+    // private mode etc.: just skip remembering
+  }
+}
+
+function fillRememberedEmail() {
+  if (emailInput.value.trim()) return;
+  const saved = readRememberedEmail();
+  if (saved) emailInput.value = saved;
+}
+
 // Set when the app sent the member here; only app.html screens are accepted.
 const nextPath = safeNextPath(new URLSearchParams(window.location.search).get("next"));
 if (nextPath && appLink) appLink.href = nextPath;
@@ -103,6 +130,7 @@ function lockAuthForm() {
 
 function showSignedOut() {
   passwordInput.value = "";
+  fillRememberedEmail();
   accountLine.textContent = "";
   accountLine.hidden = true;
   logoutButton.hidden = true;
@@ -127,6 +155,7 @@ function showSignedIn(user) {
   sessionPanel.hidden = false;
   accountLine.hidden = false;
   logoutButton.hidden = false;
+  if (user.email) rememberEmail(user.email);
   accountLine.textContent = user.email ? `${user.email}(으)로 로그인했습니다.` : "로그인되었습니다.";
   if (arrivedFromEmailLink && !emailLinkNoted) {
     emailLinkNoted = true;
@@ -183,6 +212,7 @@ async function signUp() {
       setNotice(authMessage, authErrorText(error, "signup"), "info");
       return;
     }
+    rememberEmail(emailInput.value);
     if (!data.session) {
       passwordInput.value = "";
       setNotice(authMessage, "확인 메일을 보냈습니다. 메일의 링크를 누른 뒤 로그인해 주세요.", "success");
@@ -200,14 +230,16 @@ async function signIn(event) {
   setAuthBusy(true);
   setNotice(authMessage, "", "info");
   try {
+    const email = emailInput.value.trim();
     const { error } = await supabase.auth.signInWithPassword({
-      email: emailInput.value.trim(),
+      email,
       password: passwordInput.value
     });
     if (error) {
       setNotice(authMessage, authErrorText(error, "login"), "info");
       return;
     }
+    rememberEmail(email);
     passwordInput.value = "";
   } catch {
     setNotice(authMessage, "서버에 연결하지 못했습니다. 주소를 확인하고 다시 시도해 주세요.", "info");
@@ -312,6 +344,8 @@ function boot() {
       flowType: "implicit"
     }
   });
+
+  fillRememberedEmail();
 
   supabase.auth.onAuthStateChange((event, session) => {
     const user = session?.user ?? null;
