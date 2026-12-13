@@ -487,6 +487,13 @@ export default {
       atonal: "Atonal"
     }
   },
+  periods: {
+    renaissance: "Renaissance",
+    baroque: "Baroque",
+    classical: "Classical",
+    romantic: "Romantic",
+    modern: "Modern"
+  },
   search: {
     title: "Search",
     target: "Search in",

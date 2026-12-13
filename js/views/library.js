@@ -1,4 +1,4 @@
-import { t } from "../i18n.js";
+import { getLocale, t } from "../i18n.js";
 import { formatBytes, formatDateTime, formatLongDate, formatShortDate, formatTime } from "../format.js";
 import { validateFile, detectMime, cleanupStaleUploads, MAX_FILE_BYTES } from "../upload.js";
 import { uploadPreparedScore, RETRY_DELAYS_MS } from "../upload-prepared.js";
@@ -11,7 +11,7 @@ import { openViewer } from "./viewer.js";
 import { openPageEditor } from "./page-editor.js";
 import { fileProblemMessage, pageRow, photoSourceButtons } from "./page-list.js";
 import { openPhotoEditor } from "./photo-editor.js";
-import { roleLabel } from "./layouts.js";
+import { roleLabel, roleViewLabel } from "./layouts.js";
 import {
   DIFFICULTY_LEVELS,
   KEY_MODES,
@@ -35,6 +35,8 @@ export function keyLabel(tonic, mode) {
 
 export function periodName(code, periods) {
   if (!code) return "";
+  const key = `periods.${code}`;
+  if (t(key) !== key) return t(key);
   return periods.find((period) => period.code === code)?.name_en ?? code;
 }
 
@@ -62,7 +64,7 @@ function performanceList(ctx, score) {
           ? rows.map((row) =>
               h("li", { class: "history-row" },
                 h("span", { class: "history-date num", lang: "ko", text: formatShortDate(row.local_date) }),
-                h("span", { class: "history-part", translate: "no", text: row.part_display_name || roleLabel(roleById.get(row.role_id)) || "—" }),
+                h("span", { class: "history-part", translate: "no", text: row.part_display_name || (getLocale() === "ko" ? roleViewLabel(roleById.get(row.role_id)) : roleLabel(roleById.get(row.role_id))) || "—" }),
                 h("span", { class: "history-place", translate: "no", text: row.venue_label || "—" }),
                 row.note ? h("span", { class: "history-note", translate: "no", text: row.note }) : null
               )
@@ -419,7 +421,7 @@ function scoreInfoFields(score, periods, composers = []) {
   const approxBox = h("input", { type: "checkbox", checked: Boolean(score.composition_year_approx) });
   const periodSelect = h("select", {},
     h("option", { value: "" }, t("library.periodAuto")),
-    periods.map((period) => h("option", { value: period.code, selected: period.code === score.period_code }, period.name_en))
+    periods.map((period) => h("option", { value: period.code, selected: period.code === score.period_code }, periodName(period.code, periods)))
   );
   const periodFromYear = () => {
     const yearText = yearInput.value.trim();

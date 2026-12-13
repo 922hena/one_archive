@@ -22,7 +22,7 @@ import {
   searchFilters,
   searchQuery
 } from "../search-state.js";
-import { roleLabel } from "./layouts.js";
+import { roleLabel, roleViewLabel } from "./layouts.js";
 import { keyLabel, openAttachFile, openScoreDetails, openScoreHistory, periodName } from "./library.js";
 import { massTitle } from "./mass.js";
 import { openViewer, thumbnailImage } from "./viewer.js";
@@ -249,7 +249,8 @@ export async function renderSearch(container, ctx, { query = "" } = {}) {
   const roleById = new Map(roles.map((role) => [role.id, role]));
   const placeById = new Map(places.map((place) => [place.id, place]));
   const lookups = { composers: null, observances: null };
-  const partName = (role) => roleLabel(role) || t("mass.unnamedItem");
+  const partName = (role) =>
+    (getLocale() === "ko" ? roleViewLabel(role) : roleLabel(role)) || t("mass.unnamedItem");
 
   // ---------------------------------------------------------------- page parts
   const targetButtons = ["scores", "history"].map((target) =>
@@ -674,7 +675,7 @@ export async function renderSearch(container, ctx, { query = "" } = {}) {
     return [
       checkGroup(
         t("search.periods"),
-        periods.map((period) => ({ value: period.code, label: period.name_en })),
+        periods.map((period) => ({ value: period.code, label: periodName(period.code, periods) })),
         state.periods,
         (values) => {
           state.periods = values;

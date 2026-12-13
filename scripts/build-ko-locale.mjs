@@ -23,8 +23,8 @@ Object.assign(ko.home, {
   addScoreHint: "사진 또는 파일",
   search: "검색",
   searchHint: "악보",
-  musicParts: "Music Parts",
-  musicPartsHint: "미사 안에서 내가 맡은 음악 부분"
+  musicParts: "미사 음악 구성",
+  musicPartsHint: "이 미사에서 음악으로 진행되는 부분을 고릅니다."
 });
 
 Object.assign(ko.nav, {
@@ -33,7 +33,7 @@ Object.assign(ko.nav, {
   search: "검색",
   mass: "Missa",
   library: "악보 보관함",
-  layouts: "Music Parts",
+  layouts: "미사 음악 구성",
   account: "계정",
   logout: "로그아웃",
   logoutConfirm:
@@ -77,7 +77,7 @@ Object.assign(ko.calendar, {
   massCount: "미사 {count}개",
   massesHead: "Missa",
   pageTitle: "Missa",
-  layoutLink: "Music Parts",
+  layoutLink: "미사 음악 구성",
   newMass: "+ 추가",
   noTime: "시간 없음",
   itemSummary: "{items}개 항목 · {linked}개 연결"
@@ -95,7 +95,7 @@ Object.assign(ko.mass, {
   venueLabel: "장소",
   venuePlaceholder: "성당 이름",
   placeLayoutApplied:
-    "이 장소의 Music Parts를 ‘{name}’(으)로 맞춰 두었습니다. 이번 Missa에서만 바꿀 수 있습니다.",
+    "이 장소의 미사 음악 구성을 ‘{name}’(으)로 맞춰 두었습니다. 이번 Missa에서만 바꿀 수 있습니다.",
   notesLabel: "메모",
   liturgyLabel: "전례",
   specialMass: "특별 Missa",
@@ -117,7 +117,7 @@ Object.assign(ko.mass, {
   statusOption: { planned: "예정", completed: "완료", cancelled: "취소" },
   status: { planned: "예정", completed: "완료", cancelled: "취소" },
   source: { official: "공식 전례력", user: "직접 입력", unknown: "전례일 미확인" },
-  layoutLabel: "Music Parts",
+  layoutLabel: "미사 음악 구성",
   layoutNone: "저장된 구성 사용",
   layoutNew: "+ 새 구성",
   layoutName: "구성 이름",
@@ -127,7 +127,7 @@ Object.assign(ko.mass, {
   selectAll: "모두 선택",
   clearAll: "모두 해제",
   recurrenceLabel: "반복",
-  recurrenceHint: "Missa + 시간 + 장소 + Music Parts를 저장합니다. 전례는 날짜마다 적용됩니다.",
+  recurrenceHint: "Missa + 시간 + 장소 + 미사 음악 구성을 저장합니다. 전례는 날짜마다 적용됩니다.",
   recurrenceOnce: "한 번만",
   recurrenceWeekly: "매주",
   recurrenceBiweekly: "격주",
@@ -138,7 +138,7 @@ Object.assign(ko.mass, {
   recurrenceAll: "지난 Missa 포함 전체",
   recurrenceWeekdayHint: "요일을 바꾸려면 “이번과 이후 Missa”를 선택하세요.",
   recurrenceAllConfirm:
-    "이름·시간·장소·Music Parts가 지난 Missa에도 바뀝니다. ‘이번 Missa만’으로 바꾼 날짜와, 악보가 연결된 Missa의 음악 구성은 그대로입니다. 계속할까요?",
+    "이름·시간·장소·미사 음악 구성이 지난 Missa에도 바뀝니다. ‘이번 Missa만’으로 바꾼 날짜와, 악보가 연결된 Missa의 음악 구성은 그대로입니다. 계속할까요?",
   seriesNeeded:
     "반복 저장에는 데이터베이스 업데이트가 필요합니다. ‘한 번만’으로 저장하거나 mass_series 마이그레이션을 적용하세요.",
   weekday: {
@@ -162,7 +162,7 @@ Object.assign(ko.mass, {
   performMode: "연주 모드",
   performSoon: "연주 모드는 곧 제공됩니다.",
   addScore: "+ 악보 추가",
-  musicaMissae: "Music",
+  musicaMissae: "음악",
   noScore: "악보 없음",
   noLayout: "저장된 구성 없음",
   moreActions: "더 보기",
@@ -217,7 +217,7 @@ Object.assign(ko.mass, {
   notFound: "Missa를 찾을 수 없습니다. 삭제되었거나 다른 계정의 것일 수 있습니다.",
   backToCalendar: "전례력으로",
   backToDate: "‹ Missa",
-  itemsHead: "Music Parts",
+  itemsHead: "미사 음악 구성",
   noItems: "음악 항목이 없습니다. “항목 선택”에서 켜 주세요.",
   officialName: "공식 이름: {name}",
   itemsEditTitle: "항목 선택",
@@ -262,12 +262,12 @@ Object.assign(ko.mass, {
 
 Object.assign(ko.places, {
   heading: "장소",
-  lead: "장소에 저장된 Music Parts 구성을 연결해 둘 수 있습니다. 각 Missa에서는 따로 바꿀 수 있습니다.",
+  lead: "장소에 저장된 미사 음악 구성을 연결해 둘 수 있습니다. 각 Missa에서는 따로 바꿀 수 있습니다.",
   empty: "등록된 장소가 없습니다. 여기서 추가하거나, Missa를 만들 때 ‘장소’에 새 이름을 입력하세요.",
   name: "장소 이름",
   namePlaceholder: "성당 이름",
-  layout: "Music Parts",
-  layoutFor: "{name}의 Music Parts",
+  layout: "미사 음악 구성",
+  layoutFor: "{name}의 미사 음악 구성",
   noLayout: "없음",
   add: "장소 추가",
   added: "장소를 추가했습니다.",
@@ -329,13 +329,13 @@ Object.assign(ko.connect, {
 });
 
 Object.assign(ko.layouts, {
-  title: "Music Parts",
-  heading: "내 Music Parts",
-  partes: "Music Parts",
+  title: "미사 음악 구성",
+  heading: "미사 음악 구성",
+  partes: "미사 음악 구성",
   choose: "저장된 구성",
   newOption: "+ 새 구성",
   delete: "구성 삭제",
-  lead: "사용하는 항목을 고릅니다. 전례 순서는 항상 유지됩니다. 저장해도 이미 만든 Missa는 바뀌지 않습니다. 날짜에 쓰려면 Missa에 연결을 선택하세요.",
+  lead: "이 미사에서 음악으로 진행되는 부분을 고릅니다.",
   new: "새 구성",
   newTitle: "새 구성",
   editTitle: "구성 편집",
@@ -462,6 +462,14 @@ Object.assign(ko.keys.modeOption, {
   atonal: "무조"
 });
 
+ko.periods = {
+  renaissance: "르네상스",
+  baroque: "바로크",
+  classical: "고전",
+  romantic: "낭만",
+  modern: "현대"
+};
+
 Object.assign(ko.search, {
   title: "검색",
   target: "검색 대상",
@@ -484,7 +492,7 @@ Object.assign(ko.search, {
     count: "연주",
     key: "조성",
     venue: "장소",
-    part: "Music Parts",
+    part: "미사 음악 구성",
     files: "악보 파일"
   },
   filesLegend: "악보 파일",
@@ -512,8 +520,8 @@ Object.assign(ko.search, {
   keyAdd: "조성 추가",
   keyRemove: "{key} 제거",
   venues: "장소",
-  noVenues: "장소가 아직 없습니다. Music Parts에서 추가하세요.",
-  parts: "Music Parts",
+  noVenues: "장소가 아직 없습니다. 미사 음악 구성에서 추가하세요.",
+  parts: "미사 음악 구성",
   moreParts: "+ 더보기",
   fewerParts: "줄여 보기",
   countLabel: "연주",
@@ -523,7 +531,7 @@ Object.assign(ko.search, {
   countAnd: "그리고",
   countInvalid: "0 이상의 정수를 입력하세요.",
   countWithin:
-    "다른 필터 안에서 집계합니다. 한 연주 기록이 시기·전례일·날짜·장소·Music Part를 함께 만족해야 합니다.",
+    "다른 필터 안에서 집계합니다. 한 연주 기록이 시기·전례일·날짜·장소·미사 음악 구성을 함께 만족해야 합니다.",
   countAllTime: "전체 기간으로 집계합니다. 다른 필터를 넣으면 그 안에서 집계합니다.",
   extraLabel: "추가 조건",
   extraNone: "두 번째 조건 없음",
@@ -555,7 +563,7 @@ Object.assign(ko.search, {
   colPeriod: "음악 시대",
   colCount: "연주",
   colDate: "날짜",
-  colPart: "Music Part",
+  colPart: "미사 음악 구성",
   colPlace: "장소",
   colScore: "악보",
   timesPlayed: "{count}회 연주",
@@ -577,7 +585,7 @@ Object.assign(ko.search, {
   addMissa: "Missa",
   addNoMass: "이 날짜에 Missa가 없습니다.",
   addOpenDate: "이 날짜 열기",
-  addParts: "Music Parts",
+  addParts: "미사 음악 구성",
   addNoParts: "이 Missa에 음악 항목이 없습니다. ‘항목 선택’에서 켜 주세요.",
   addLinkedAlready: "연결됨"
 });
@@ -625,7 +633,7 @@ Object.assign(ko.upload, {
     "종이 악보 등 다른 곳에 있는 악보용입니다. 파일·사진·첫 쪽이 필요 없고 업로드도 없습니다. 나중에 악보 파일을 붙일 수 있습니다.",
   infoOnlyMore: "자세히",
   infoOnlyLiturgyHint:
-    "전례 시기·축일·Music Parts·장소는 이 악보를 연결한 Missa에서 옵니다. 검색의 ‘Missa에 추가’ 또는 Missa의 ‘악보 보관함에서 연결’을 사용하세요.",
+    "전례 시기·축일·미사 음악 구성·장소는 이 악보를 연결한 Missa에서 옵니다. 검색의 ‘Missa에 추가’ 또는 Missa의 ‘악보 보관함에서 연결’을 사용하세요.",
   infoOnlyDiscard: "선택한 파일은 저장되지 않습니다. 정보만으로 계속할까요?",
   infoOnlySaved: "악보 정보를 저장했습니다.",
   infoOnlyFailed: "악보 정보를 저장하지 못했습니다.",

@@ -4,7 +4,8 @@ import { partNumber, sortedParts } from "./music-parts.js";
 
 function roleName(role) {
   if (!role) return "";
-  return role.name_la || role.name_en || role.name_ko || "";
+  // Prefer Latin; when missing (e.g. Recessional), Korean UI uses name_ko over English.
+  return role.name_la || role.name_ko || role.name_en || "";
 }
 
 // Songs in the order of the Missa: the official Music Parts order, then link order. A song's number is

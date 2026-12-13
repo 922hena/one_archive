@@ -1,11 +1,12 @@
-import { t } from "../i18n.js";
+import { getLocale, t } from "../i18n.js";
 import { h, actionMenu, confirmDialog, createDialog, errorMessage, notify, setBusy } from "../ui.js";
 import { connectPlan, partNumber, sortedParts, withOrder } from "../music-parts.js";
 import { formatLongDate, formatTime, todayIso } from "../format.js";
 
-// Missa music rows and search keep the official Latin (or EN) label.
+// Missa music rows keep Latin when present; Korean UI prefers name_ko over English when Latin is missing.
 export function roleLabel(role) {
   if (!role) return "";
+  if (getLocale() === "ko") return role.name_la || role.name_ko || role.name_en || "";
   return role.name_la || role.name_en || role.name_ko || "";
 }
 
