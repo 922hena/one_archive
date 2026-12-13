@@ -8,7 +8,6 @@ import {
   DEFAULT_PART_CODES,
   FILE_CHOICES,
   FILTER_IDS,
-  REQUIRED_FILTERS,
   SEASONS,
   SORTS,
   VIEWS,
@@ -64,8 +63,15 @@ const viewCache = { userId: null, config: null };
 
 async function loadViewConfig(ctx) {
   if (viewCache.userId !== ctx.user.id) {
-    viewCache.config = normalizeViewConfig(await ctx.db.searchView().catch(() => null));
+    const raw = await ctx.db.searchView().catch(() => null);
+    const next = normalizeViewConfig(raw);
+    viewCache.config = next;
     viewCache.userId = ctx.user.id;
+    // If an older customize view hid 연주이력/악보 파일, write the saved config.
+    const rawHidden = Array.isArray(raw?.hidden) ? raw.hidden : [];
+    if (rawHidden.some((id) => ["count", "files"].includes(id))) {
+      ctx.db.saveSearchView(next).catch(() => {});
+    }
   }
   return viewCache.config;
 }
@@ -857,16 +863,8 @@ export async function renderSearch(container, ctx, { query = "" } = {}) {
       list.replaceChildren(
         ...order.map((id, index) => {
           const name = t(`search.filter.${id}`);
-          const required = REQUIRED_FILTERS.includes(id);
-          const box = h("input", {
-            type: "checkbox",
-            checked: required || !hidden.has(id),
-            disabled: required
-          });
-          box.addEventListener("change", () => {
-            if (required) return;
-            box.checked ? hidden.delete(id) : hidden.add(id);
-          });
+          const box = h("input", { type: "checkbox", checked: !hidden.has(id) });
+          box.addEventListener("change", () => (box.checked ? hidden.delete(id) : hidden.add(id)));
           return h("li", { class: "customize-row", dataset: { id } },
             h("label", { class: "check-row" }, box, h("span", { text: name })),
             h("button", {
