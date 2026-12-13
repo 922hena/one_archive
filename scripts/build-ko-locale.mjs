@@ -11,12 +11,12 @@ Object.assign(ko.app, {
 
 Object.assign(ko.home, {
   title: "환영합니다",
-  lead: "전례력, 악보, 미사를 한곳에서 관리합니다.",
+  lead: "전례력, 악보, 검색을 한곳에서 관리합니다.",
   calendarTitle: "전례력",
   today: "오늘",
   selected: "선택한 날짜",
-  addMass: "+ 추가",
-  addMassLabel: "미사 추가",
+  addMass: "+ 오늘의 미사음악 저장",
+  addMassLabel: "미사음악 추가",
   noMass: "이 날짜에 예정된 미사가 없습니다.",
   quickActions: "바로가기",
   addScore: "악보 추가",
@@ -24,7 +24,7 @@ Object.assign(ko.home, {
   search: "검색",
   searchHint: "악보",
   musicParts: "Music Parts",
-  musicPartsHint: "항목을 고르고 날짜에 연결"
+  musicPartsHint: "미사 안에서 내가 맡은 음악 부분"
 });
 
 Object.assign(ko.nav, {
