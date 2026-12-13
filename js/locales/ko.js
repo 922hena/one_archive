@@ -305,7 +305,7 @@ export default {
     deleteFailed: "장소를 삭제하지 못했습니다."
   },
   roles: {
-    hint: "이름을 비우면 공식 이름을 사용합니다.",
+    hint: "왼쪽은 한글 보기, 네모 칸은 라틴어입니다. 칸을 비우거나 라틴어 그대로 두면 공식 이름을 씁니다.",
     selectAll: "모두 선택",
     clearAll: "모두 해제",
     renameLabel: "{name} 표시 이름",

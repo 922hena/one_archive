@@ -3,37 +3,84 @@ import { h, actionMenu, confirmDialog, createDialog, errorMessage, notify, setBu
 import { connectPlan, partNumber, sortedParts, withOrder } from "../music-parts.js";
 import { formatLongDate, formatTime, todayIso } from "../format.js";
 
-// Music items are shown in Latin; Korean and English names stay in the data for search.
+// Missa music rows and search keep the official Latin (or EN) label.
 export function roleLabel(role) {
   if (!role) return "";
   return role.name_la || role.name_en || role.name_ko || "";
 }
 
-// Music Parts editor: the official candidates (Latin names, official numbers) in the official order.
+// Music Parts checklist "보기": Korean first. Latin stays in the rename box.
+const ROLE_VIEW_KO = {
+  prelude: "전주",
+  entrance: "입당성가",
+  kyrie: "자비송",
+  gloria: "대영광송",
+  responsorial_psalm: "화답송",
+  gospel_acclamation: "복음환호송",
+  universal_prayer_response: "보편지향기도 응답",
+  offertory: "봉헌성가",
+  sanctus: "거룩하시도다",
+  mystery_of_faith: "신앙의 신비여",
+  great_amen: "아멘",
+  pater_noster: "주님의 기도",
+  quia_tuum_est_regnum: "주님께 나라와",
+  agnus_dei: "하느님의 어린양",
+  post_communion: "영성체 후 특별찬미가(특송)",
+  communion: "성체성가",
+  meditation: "영성체 후 묵상",
+  recessional: "파견",
+  postlude: "후주"
+};
+
+export function roleViewLabel(role) {
+  if (!role) return "";
+  return ROLE_VIEW_KO[role.code] || role.name_ko || roleLabel(role);
+}
+
+function boxLabel(role) {
+  // Official Latin (or Recessional EN) shown in the square input.
+  return roleLabel(role);
+}
+
+function readDisplayName(inputValue, role) {
+  const value = String(inputValue ?? "").trim();
+  const latin = boxLabel(role);
+  if (!value || value === latin) return null;
+  return value;
+}
+
+function inputValueFor(role, displayName) {
+  const custom = String(displayName ?? "").trim();
+  return custom || boxLabel(role);
+}
+
+// Music Parts editor: the official candidates in the official order.
+// Rows: check | number | Korean view name | Latin (or custom) rename box.
 // The chosen parts are saved in that order, numbered 1..n. selected: Map(role_id -> display_name|null).
-// Candidate rows use the same column grid as the Mass music list: check | number | role | name.
 export function roleChecklist(roles, { selected = new Map(), locked = new Set(), labels = {} } = {}) {
   const text = { hint: "roles.hint", selectAll: "roles.selectAll", clearAll: "roles.clearAll", ...labels };
   const rows = roles.map((role) => {
     const isLocked = locked.has(role.id);
-    const primary = roleLabel(role);
+    const viewName = roleViewLabel(role);
+    const latin = boxLabel(role);
     const checkbox = h("input", {
       type: "checkbox",
       checked: selected.has(role.id) || isLocked,
       disabled: isLocked,
-      "aria-label": primary
+      "aria-label": viewName
     });
     const nameInput = h("input", {
       type: "text",
       class: "role-rename",
       maxlength: 100,
-      placeholder: primary,
-      value: selected.get(role.id) ?? "",
-      "aria-label": t("roles.renameLabel", { name: primary })
+      placeholder: latin,
+      value: inputValueFor(role, selected.get(role.id)),
+      "aria-label": t("roles.renameLabel", { name: viewName })
     });
     nameInput.disabled = !checkbox.checked;
     checkbox.addEventListener("change", () => {
       nameInput.disabled = !checkbox.checked;
+      if (checkbox.checked && !nameInput.value.trim()) nameInput.value = latin;
       renderCount();
     });
     const element = h(
@@ -41,7 +88,7 @@ export function roleChecklist(roles, { selected = new Map(), locked = new Set(),
       { class: checkbox.checked ? "role-row" : "role-row is-off" },
       h("label", { class: "role-check" }, checkbox),
       h("span", { class: "role-no num", text: String(role.slot_no + 1).padStart(2, "0") }),
-      h("span", { class: "role-name", translate: "no", text: primary }),
+      h("span", { class: "role-name", translate: "no", text: viewName }),
       nameInput,
       isLocked ? h("small", { class: "role-lock", text: t("roles.locked") }) : null
     );
@@ -59,7 +106,7 @@ export function roleChecklist(roles, { selected = new Map(), locked = new Set(),
     for (const row of rows) {
       if (row.checkbox.disabled) continue;
       row.checkbox.checked = map.has(row.role.id);
-      row.nameInput.value = map.get(row.role.id) ?? "";
+      row.nameInput.value = map.has(row.role.id) ? inputValueFor(row.role, map.get(row.role.id)) : boxLabel(row.role);
       row.nameInput.disabled = !row.checkbox.checked;
       row.element.classList.toggle("is-off", !row.checkbox.checked);
     }
@@ -94,7 +141,12 @@ export function roleChecklist(roles, { selected = new Map(), locked = new Set(),
     element,
     // Only the chosen parts, in the official order, numbered 1..n.
     read() {
-      return withOrder(chosenRows().map((row) => ({ role_id: row.role.id, display_name: row.nameInput.value.trim() || null })));
+      return withOrder(
+        chosenRows().map((row) => ({
+          role_id: row.role.id,
+          display_name: readDisplayName(row.nameInput.value, row.role)
+        }))
+      );
     },
     setSelection: applySelection
   };
@@ -113,7 +165,7 @@ export function confirmParts(items, roles, { title = t("parts.confirmTitle"), le
             items.map((item, index) =>
               h("li", { class: "parts-order-row" },
                 h("span", { class: "music-no num", text: partNumber(index) }),
-                h("span", { class: "parts-order-name", translate: "no", text: item.display_name || roleLabel(roleById.get(item.role_id)) })
+                h("span", { class: "parts-order-name", translate: "no", text: item.display_name || roleViewLabel(roleById.get(item.role_id)) })
               )
             )
           )
@@ -216,7 +268,7 @@ function openConnect(ctx, layout, roles) {
         plan.items.map((item, index) =>
           h("li", { class: "parts-order-row" },
             h("span", { class: "music-no num", text: partNumber(index) }),
-            h("span", { class: "parts-order-name", translate: "no", text: item.display_name || roleLabel(roleById.get(item.role_id)) })
+            h("span", { class: "parts-order-name", translate: "no", text: item.display_name || roleViewLabel(roleById.get(item.role_id)) })
           )
         )
       ),

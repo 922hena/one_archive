@@ -315,7 +315,7 @@ export default {
     deleteFailed: "Couldn't delete the place."
   },
   roles: {
-    hint: "Leave the name empty to use the official name.",
+    hint: "Korean view name on the left; Latin in the box. Leave the box empty or as Latin to use the official name.",
     selectAll: "Select all",
     clearAll: "Clear all",
     renameLabel: "Display name for {name}",
