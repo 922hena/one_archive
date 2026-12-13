@@ -581,7 +581,7 @@ p.today-masses { margin-top: 4px; }
 .home-hero p { margin: 4px 0 0; color: var(--muted); }
 /* Calendar stays the focus; Quick Actions sit 3× farther below (was ~32px, now ~96px). */
 .quick-head { margin: 72px 0 0; font-size: 17px; line-height: 24px; font-weight: 600; }
-.quick-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; align-items: stretch; }
+.quick-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; align-items: stretch; }
 .quick-card {
   display: flex; flex-direction: column; align-items: flex-start; justify-content: flex-start; gap: 8px;
   min-height: 0; min-width: 0; height: 100%; padding: 10px 12px 16px;
@@ -775,33 +775,42 @@ button.music-title:hover { text-decoration: underline; text-underline-offset: 3p
 .segmented.is-small .segment { min-height: 49.4px; padding: 0 12px; font-size: 16.9px; }
 
 .filter-area { position: relative; margin-top: 12px; }
+/* Phone: 3 columns, 14px + wrap so labels like 미사 음악 목록 stay readable. */
 .filter-chips {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 10px 8px;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
   margin: 0;
   padding: 0;
   list-style: none;
-}
-@media (min-width: 768px) {
-  .filter-chips { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px 10px; }
 }
 .filter-chip { display: flex; flex-direction: column; align-items: stretch; gap: 2px; min-width: 0; }
 .chip-button { display: flex; width: 100%; min-height: 0; min-width: 0; padding: 0; border: 0; background: none; cursor: pointer; }
 .chip-face {
   display: flex; align-items: center; justify-content: center; gap: 4px;
-  box-sizing: border-box; width: 100%; height: 64px; min-height: 64px; padding: 8px 10px;
-  border: 1px solid var(--line-strong); border-radius: 14px; background: #fff; color: var(--oa-text);
-  font-size: 28.8px; line-height: 1.15; font-weight: 600; text-align: center;
-  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; transition: border-color 150ms;
+  box-sizing: border-box; width: 100%; min-height: 48px; height: auto; padding: 10px 6px;
+  border: 1px solid var(--line-strong); border-radius: 12px; background: #fff; color: var(--oa-text);
+  font-size: 14px; line-height: 1.25; font-weight: 600; text-align: center;
+  white-space: normal; overflow-wrap: anywhere; word-break: keep-all; transition: border-color 150ms;
 }
 .chip-button:hover .chip-face, .chip-button[aria-expanded="true"] .chip-face { border-color: var(--oa-black); }
 .chip-value { min-width: 0; font-weight: 400; }
 .filter-chip.is-active .chip-face { border-color: var(--oa-black); background: var(--oa-black); color: #fff; }
-.chip-clear { display: inline-grid; place-items: center; align-self: center; width: 44px; min-height: 44px; margin: 0; padding: 0; border: 0; border-radius: var(--radius); background: none; color: var(--oa-text); font-size: 28px; line-height: 1; cursor: pointer; }
+.chip-clear { display: inline-grid; place-items: center; align-self: center; width: 40px; min-height: 40px; margin: 0; padding: 0; border: 0; border-radius: var(--radius); background: none; color: var(--oa-text); font-size: 22px; line-height: 1; cursor: pointer; }
 .chip-clear:hover { background: var(--oa-subtle); }
-.filter-tool { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; min-height: 48px; }
-.filter-tool .link-button { padding: 0 6px; font-size: 18px; }
+.filter-tool { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; min-height: 44px; }
+.filter-tool .link-button { padding: 0 6px; font-size: 14px; }
+/* Tablet/PC: keep the larger two-row chip grid. */
+@media (min-width: 768px) {
+  .filter-chips { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px 10px; }
+  .chip-face {
+    min-height: 64px; height: 64px; padding: 8px 10px; border-radius: 14px;
+    font-size: 20px; line-height: 1.15;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis; overflow-wrap: normal; word-break: normal;
+  }
+  .chip-clear { width: 44px; min-height: 44px; font-size: 28px; }
+  .filter-tool .link-button { font-size: 18px; }
+}
 
 .filter-panel { position: absolute; top: 100%; left: 0; right: auto; z-index: 25; width: min(560px, 100%); max-height: min(70vh, 640px); margin: 4px 0 0; padding: 0; border: 1px solid var(--oa-line); border-radius: var(--radius-card); background: #fff; color: var(--oa-text); box-shadow: 0 8px 32px rgba(11, 11, 13, 0.12); overflow: hidden; }
 .filter-panel[open] { display: flex; flex-direction: column; }

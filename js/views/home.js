@@ -133,12 +133,13 @@ export async function renderHome(container, ctx, { date }) {
           hint: t("home.searchHint"),
           href: "#/search"
         }),
-        quickTile({
-          icon: "parts",
-          title: t("home.musicParts"),
-          hint: t("home.musicPartsHint"),
-          href: "#/layouts"
-        }),
+        // Hidden for now (not removed): 미사 음악 목록 — restore by including this tile again.
+        // quickTile({
+        //   icon: "parts",
+        //   title: t("home.musicParts"),
+        //   hint: t("home.musicPartsHint"),
+        //   href: "#/layouts"
+        // }),
         quickTile({
           icon: "history",
           title: t("home.history"),
