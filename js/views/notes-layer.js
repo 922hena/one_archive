@@ -20,10 +20,52 @@ import { loadNotes, saveNotes } from "../notes-store.js";
 const PREFS_KEY = "yearscore-perform-notes";
 const SAVE_DELAY_MS = 600;
 const ERASER_RADIUS = 0.012; // fraction of the page width
-const HIGHLIGHT_ALPHA = 0.4;
+const PEN_ALPHA = 0.78;
+const HIGHLIGHT_ALPHA = 0.28;
+const SWATCH_ALPHA = 0.72;
 const CONFIRM_MS = 3000;
 
 const COLOR_NAMES = ["black", "red", "blue", "green", "yellow"];
+const DOCKS = ["top", "bottom", "left", "right"];
+const DRAG_THRESHOLD_PX = 4;
+
+function hexToRgba(hex, alpha) {
+  const raw = String(hex || "").replace("#", "");
+  if (raw.length !== 6) return hex;
+  const r = Number.parseInt(raw.slice(0, 2), 16);
+  const g = Number.parseInt(raw.slice(2, 4), 16);
+  const b = Number.parseInt(raw.slice(4, 6), 16);
+  if (![r, g, b].every((n) => Number.isFinite(n))) return hex;
+  return `rgba(${r}, ${g}, ${b}, ${alpha})`;
+}
+
+function normalizeDock(value) {
+  return DOCKS.includes(value) ? value : "bottom";
+}
+
+function normalizeAlong(value) {
+  const n = Number(value);
+  if (!Number.isFinite(n)) return 0.5;
+  return Math.min(0.92, Math.max(0.08, n));
+}
+
+function nearestDock(x, y, width, height) {
+  const dist = {
+    top: y,
+    bottom: height - y,
+    left: x,
+    right: width - x
+  };
+  let best = "bottom";
+  let bestDist = Infinity;
+  for (const dock of DOCKS) {
+    if (dist[dock] < bestDist) {
+      best = dock;
+      bestDist = dist[dock];
+    }
+  }
+  return best;
+}
 
 function readPrefs() {
   let saved = {};
@@ -40,7 +82,8 @@ function readPrefs() {
     size: ["thin", "medium", "thick"].includes(saved.size) ? saved.size : "medium",
     penOnly: saved.penOnly === true,
     privateView: saved.privateView === true,
-    dock: saved.dock === "top" ? "top" : "bottom" // which edge the tool bar sits on
+    dock: normalizeDock(saved.dock),
+    dockAlong: normalizeAlong(saved.dockAlong)
   };
 }
 
@@ -81,7 +124,7 @@ export function createNotesLayer({ visiblePages, flash, onMode }) {
       "aria-label": t(`perform.notesColor${COLOR_NAMES[n][0].toUpperCase()}${COLOR_NAMES[n].slice(1)}`),
       onclick: () => setColor(color)
     });
-    button.style.setProperty("--swatch", color);
+    button.style.setProperty("--swatch", hexToRgba(color, SWATCH_ALPHA));
     return button;
   });
   const sizeButtons = ["thin", "medium", "thick"].map((size) =>
@@ -98,15 +141,24 @@ export function createNotesLayer({ visiblePages, flash, onMode }) {
   const privateButton = h("button", { type: "button", class: "viewer-tool", title: t("perform.notesPrivateHint"), onclick: () => setPrefs({ privateView: !prefs.privateView }) }, t("perform.notesPrivate"));
   const doneButton = h("button", { type: "button", class: "viewer-tool is-primary", onclick: () => setMode(false) }, t("perform.notesDone"));
 
-  const moveButton = h("button", { type: "button", class: "viewer-tool", onclick: () => setPrefs({ dock: prefs.dock === "top" ? "bottom" : "top" }) });
-  const sep = () => h("span", { class: "notes-sep", "aria-hidden": "true" });
-  // One row that wraps, so the bar takes as little of the score as possible.
-  const bar = h("div", { class: "viewer-notes", role: "group", "aria-label": t("perform.notesTitle"), hidden: true },
+  const sep = (wide = false) => h("span", { class: wide ? "notes-sep is-wide" : "notes-sep", "aria-hidden": "true" });
+  // Drag anywhere on the bar to dock top / bottom / left / right (sides become a vertical strip).
+  // A short press still activates the tool buttons; only a drag past the threshold moves the bar.
+  const bar = h("div", {
+    class: "viewer-notes",
+    role: "group",
+    "aria-label": t("perform.notesTitle"),
+    title: t("perform.notesMoveHint"),
+    hidden: true
+  },
     h("div", { class: "notes-row" },
-      ...Object.values(toolButtons), sep(), ...colorButtons, sep(), ...sizeButtons, sep(),
-      undoButton, redoButton, clearButton, sep(), penOnlyButton, privateButton, moveButton, doneButton
+      ...Object.values(toolButtons), sep(), ...colorButtons, sep(), ...sizeButtons, sep(true),
+      undoButton, redoButton, clearButton, sep(true), penOnlyButton, privateButton, doneButton
     )
   );
+
+  let barDrag = null;
+  let suppressBarClick = false;
 
   // These two sit in the viewer's tool row.
   const modeButton = h("button", { type: "button", class: "viewer-tool", "aria-pressed": "false", onclick: () => setMode(!mode) }, t("perform.notes"));
@@ -122,6 +174,8 @@ export function createNotesLayer({ visiblePages, flash, onMode }) {
 
   function setPrefs(patch) {
     Object.assign(prefs, patch);
+    if (patch.dock != null) prefs.dock = normalizeDock(prefs.dock);
+    if (patch.dockAlong != null) prefs.dockAlong = normalizeAlong(prefs.dockAlong);
     savePrefs();
     syncButtons();
   }
@@ -142,6 +196,117 @@ export function createNotesLayer({ visiblePages, flash, onMode }) {
     setPrefs({ size });
   }
 
+  function setDockClasses(dock) {
+    for (const edge of DOCKS) bar.classList.toggle(`is-${edge}`, edge === dock);
+  }
+
+  function applyDock() {
+    bar.classList.remove("is-dragging");
+    bar.style.removeProperty("--notes-drag-x");
+    bar.style.removeProperty("--notes-drag-y");
+    setDockClasses(prefs.dock);
+    bar.style.setProperty("--notes-along", `${prefs.dockAlong * 100}%`);
+    bar.title = t("perform.notesMoveHint");
+  }
+
+  function previewDockDuringDrag(clientX, clientY) {
+    const stage = bar.parentElement;
+    if (!stage) return;
+    const rect = stage.getBoundingClientRect();
+    const dock = nearestDock(clientX - rect.left, clientY - rect.top, rect.width, rect.height);
+    setDockClasses(dock);
+  }
+
+  function placeBarWhileDragging(clientX, clientY) {
+    const stage = bar.parentElement;
+    if (!stage || !barDrag) return;
+    const rect = stage.getBoundingClientRect();
+    const x = Math.min(rect.width - 40, Math.max(0, clientX - rect.left - barDrag.offsetX));
+    const y = Math.min(rect.height - 40, Math.max(0, clientY - rect.top - barDrag.offsetY));
+    bar.classList.add("is-dragging");
+    bar.style.setProperty("--notes-drag-x", `${x}px`);
+    bar.style.setProperty("--notes-drag-y", `${y}px`);
+    previewDockDuringDrag(clientX, clientY);
+  }
+
+  function finishBarDrag(clientX, clientY) {
+    const stage = bar.parentElement;
+    if (!stage) {
+      applyDock();
+      return;
+    }
+    const rect = stage.getBoundingClientRect();
+    const x = clientX - rect.left;
+    const y = clientY - rect.top;
+    const dock = nearestDock(x, y, rect.width, rect.height);
+    const along = dock === "left" || dock === "right" ? y / rect.height : x / rect.width;
+    setPrefs({ dock, dockAlong: along });
+  }
+
+  function onBarDragMove(event) {
+    if (!barDrag || event.pointerId !== barDrag.pointerId) return;
+    const dx = event.clientX - barDrag.startX;
+    const dy = event.clientY - barDrag.startY;
+    if (!barDrag.moved && dx * dx + dy * dy < DRAG_THRESHOLD_PX * DRAG_THRESHOLD_PX) return;
+    if (!barDrag.moved) {
+      barDrag.moved = true;
+      try {
+        bar.setPointerCapture(event.pointerId);
+      } catch {
+        // capture optional once drag has started
+      }
+    }
+    event.preventDefault();
+    placeBarWhileDragging(event.clientX, event.clientY);
+  }
+
+  function onBarDragEnd(event) {
+    if (!barDrag || event.pointerId !== barDrag.pointerId) return;
+    const { moved, pointerId } = barDrag;
+    try {
+      bar.releasePointerCapture(pointerId);
+    } catch {
+      // already released
+    }
+    window.removeEventListener("pointermove", onBarDragMove);
+    window.removeEventListener("pointerup", onBarDragEnd);
+    window.removeEventListener("pointercancel", onBarDragEnd);
+    barDrag = null;
+    if (moved) {
+      suppressBarClick = true;
+      finishBarDrag(event.clientX, event.clientY);
+    } else {
+      applyDock();
+    }
+  }
+
+  function onBarDragStart(event) {
+    if (event.button != null && event.button !== 0) return;
+    if (barDrag) return;
+    const barRect = bar.getBoundingClientRect();
+    barDrag = {
+      pointerId: event.pointerId,
+      startX: event.clientX,
+      startY: event.clientY,
+      offsetX: event.clientX - barRect.left,
+      offsetY: event.clientY - barRect.top,
+      moved: false
+    };
+    window.addEventListener("pointermove", onBarDragMove);
+    window.addEventListener("pointerup", onBarDragEnd);
+    window.addEventListener("pointercancel", onBarDragEnd);
+  }
+
+  function onBarClickCapture(event) {
+    if (!suppressBarClick) return;
+    event.preventDefault();
+    event.stopPropagation();
+    suppressBarClick = false;
+  }
+
+  bar.addEventListener("pointerdown", onBarDragStart);
+  bar.addEventListener("click", onBarClickCapture, true);
+
   function syncButtons() {
     for (const [tool, button] of Object.entries(toolButtons)) button.setAttribute("aria-pressed", String(prefs.tool === tool));
     const color = currentColor();
@@ -158,8 +323,7 @@ export function createNotesLayer({ visiblePages, flash, onMode }) {
     clearButton.disabled = !targetEntry();
     penOnlyButton.setAttribute("aria-pressed", String(prefs.penOnly));
     privateButton.setAttribute("aria-pressed", String(prefs.privateView));
-    bar.classList.toggle("is-top", prefs.dock === "top");
-    moveButton.textContent = t(prefs.dock === "top" ? "perform.notesMoveDown" : "perform.notesMoveUp");
+    applyDock();
     modeButton.setAttribute("aria-pressed", String(mode));
     hideButton.setAttribute("aria-pressed", String(hidden));
     hideButton.textContent = t(hidden ? "perform.notesShow" : "perform.notesHide");
@@ -262,7 +426,7 @@ export function createNotesLayer({ visiblePages, flash, onMode }) {
     ctx.lineJoin = "round";
     ctx.strokeStyle = stroke.color;
     ctx.lineWidth = Math.max(1, stroke.width * rect.width);
-    ctx.globalAlpha = stroke.tool === "highlighter" ? HIGHLIGHT_ALPHA : 1;
+    ctx.globalAlpha = stroke.tool === "highlighter" ? HIGHLIGHT_ALPHA : PEN_ALPHA;
     strokePath(stroke, rect);
     ctx.stroke();
     ctx.restore();
@@ -499,6 +663,12 @@ export function createNotesLayer({ visiblePages, flash, onMode }) {
     resizeObserver?.disconnect();
     document.removeEventListener("visibilitychange", onVisibility);
     window.removeEventListener("pagehide", flush);
+    window.removeEventListener("pointermove", onBarDragMove);
+    window.removeEventListener("pointerup", onBarDragEnd);
+    window.removeEventListener("pointercancel", onBarDragEnd);
+    bar.removeEventListener("pointerdown", onBarDragStart);
+    bar.removeEventListener("click", onBarClickCapture, true);
+    barDrag = null;
   }
 
   return {

@@ -4,7 +4,8 @@
 // same notes when the page is zoomed, shown two-up, or the device is turned.
 
 export const TOOLS = ["pen", "highlighter", "eraser"];
-export const COLORS = ["#111111", "#d32f2f", "#1565c0", "#2e7d32", "#f9a825"];
+// Toned-down palette (black / red / blue / green / yellow) for score notes.
+export const COLORS = ["#2c2c2c", "#a35d5d", "#5a7a9a", "#5d8a62", "#c4a35a"];
 export const WIDTHS = { thin: 0.002, medium: 0.004, thick: 0.008 };
 export const HIGHLIGHTER_FACTOR = 5; // a highlighter is this many times wider than the pen of the same size
 export const MIN_POINT_GAP = 0.0012;

@@ -404,8 +404,10 @@ export function openPerformance(ctx, { title, songs }) {
   const editTools = h("div", { class: "viewer-edit-tools", role: "group", "aria-label": t("perform.editTools") },
     h("div", { class: "viewer-view" }, zoomOutButton, zoomLabel, zoomInButton), fitWidthButton, viewGroup, displayButton
   );
+  const [notesModeButton, notesHideButton] = notes.buttons;
+  // Order: Edit layout → Notes tools → Auto-turn settings → Hide notes → Save offline
   const tools = h("div", { class: "viewer-tools", role: "group", "aria-label": t("perform.viewTools") },
-    modeButton, editTools, autoButton, ...notes.buttons, offlineButton
+    modeButton, notesModeButton, autoButton, notesHideButton, offlineButton, editTools
   );
   const dialog = h(
     "dialog",
