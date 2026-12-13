@@ -3,7 +3,7 @@ import { formatBytes, formatDateTime, formatLongDate, formatShortDate, formatTim
 import { validateFile, detectMime, cleanupStaleUploads, MAX_FILE_BYTES } from "../upload.js";
 import { uploadPreparedScore, RETRY_DELAYS_MS } from "../upload-prepared.js";
 import { attachPreparedFile } from "../upload-attach.js";
-import { prepareScore } from "../score-prepare.js";
+import { prepareScore } from "../upload-prepare.js";
 import { tryDeleteDraft, tryListDrafts, trySaveDraft } from "../upload-drafts.js";
 import { h, createDialog, confirmDialog, errorMessage, notify, setBusy, displayScoreTitle, hasScoreFile, infoOnlyTag } from "../ui.js";
 import { isImageScore, moveItem } from "../pages.js";

@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { applyLevels, buildPdf, fitSize, levelsFromHistogram } from "../js/pdf-build.js";
+import { applyLevels, buildPdf, fitSize, levelsFromHistogram } from "../js/upload-prepare.js";
 
 const text = (bytes) => new TextDecoder("latin1").decode(bytes);
 

@@ -26,7 +26,7 @@ import { partListLabel } from "./layouts.js";
 import { keyLabel, openAttachFile, openScoreDetails, openScoreHistory, periodName } from "./library.js";
 import { massTitle } from "./mass.js";
 import { openViewer, thumbnailImage } from "./viewer.js";
-import { pdfFirstPageCanvas, thumbnailFromCanvas } from "../score-prepare.js";
+import { pdfFirstPageCanvas, thumbnailFromCanvas } from "../upload-prepare.js";
 
 const SHEET_QUERY = "(max-width: 767px)";
 // Filters about the Scores themselves; History lists played records, so they are not shown there.
