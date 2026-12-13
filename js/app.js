@@ -7,7 +7,7 @@ import { startApp } from "./router.js";
 const viewRoot = document.querySelector("#view");
 
 async function boot() {
-  setLocale("en");
+  setLocale("ko");
   translateDom();
   const supabase = createAppClient();
   if (!supabase) {

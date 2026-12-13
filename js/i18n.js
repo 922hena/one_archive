@@ -1,8 +1,9 @@
 import en from "./locales/en.js";
+import ko from "./locales/ko.js";
 
 const FALLBACK_LOCALE = "en";
-const dictionaries = { en };
-let currentLocale = FALLBACK_LOCALE;
+const dictionaries = { en, ko };
+let currentLocale = "ko";
 
 function lookup(dictionary, key) {
   return key.split(".").reduce((node, part) => (node == null ? undefined : node[part]), dictionary);

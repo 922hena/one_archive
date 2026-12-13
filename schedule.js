@@ -127,10 +127,10 @@ function showSignedIn(user) {
   sessionPanel.hidden = false;
   accountLine.hidden = false;
   logoutButton.hidden = false;
-  accountLine.textContent = user.email ? `Signed in as ${user.email}.` : "Signed in.";
+  accountLine.textContent = user.email ? `${user.email}(으)로 로그인했습니다.` : "로그인되었습니다.";
   if (arrivedFromEmailLink && !emailLinkNoted) {
     emailLinkNoted = true;
-    setNotice(sessionMessage, "Your email is confirmed and you are signed in.", "success");
+    setNotice(sessionMessage, "이메일이 확인되어 로그인되었습니다.", "success");
   }
 }
 
@@ -138,35 +138,35 @@ function authErrorText(error, action) {
   const code = String(error?.code ?? "");
   const message = String(error?.message ?? "").toLowerCase();
   if (message.includes("failed to fetch") || message.includes("network")) {
-    return "Couldn't reach the server. Check the address and try again.";
+    return "서버에 연결하지 못했습니다. 주소를 확인하고 다시 시도해 주세요.";
   }
   if (code === "email_not_confirmed" || message.includes("email not confirmed")) {
-    return "Please confirm your email first. Click the link in the email we sent, then log in again.";
+    return "먼저 이메일을 확인해 주세요. 보낸 메일의 링크를 누른 뒤 다시 로그인해 주세요.";
   }
   if (code === "invalid_credentials" || message.includes("invalid login credentials")) {
-    return "The email or password is incorrect.";
+    return "이메일 또는 비밀번호가 올바르지 않습니다.";
   }
   if (code.includes("rate_limit") || message.includes("rate limit") || message.includes("security purposes")) {
-    return "Too many requests. Please wait a moment and try again.";
+    return "요청이 너무 많습니다. 잠시 후 다시 시도해 주세요.";
   }
   if (message.includes("password") && message.includes("6")) {
-    return "The password must be at least 6 characters.";
+    return "비밀번호는 6자 이상이어야 합니다.";
   }
   if (code === "weak_password") {
-    return "This password is easy to guess or has been leaked before. Please choose another one.";
+    return "추측하기 쉽거나 유출된 적 있는 비밀번호입니다. 다른 비밀번호를 선택해 주세요.";
   }
   if (action === "signup" && (code === "user_already_exists" || message.includes("already"))) {
-    return "This email is already registered. Please log in.";
+    return "이미 가입된 이메일입니다. 로그인해 주세요.";
   }
   if (action === "update") {
-    if (code === "same_password") return "Choose a password different from your current one.";
-    if (message.includes("session")) return "The reset link has expired. Please request a new password reset email.";
-    return "Couldn't save the new password. Please try again.";
+    if (code === "same_password") return "지금과 다른 비밀번호를 선택해 주세요.";
+    if (message.includes("session")) return "재설정 링크가 만료되었습니다. 새 비밀번호 재설정 메일을 요청해 주세요.";
+    return "새 비밀번호를 저장하지 못했습니다. 다시 시도해 주세요.";
   }
-  if (action === "reset") return "Couldn't send the reset email. Check the email address and try again.";
+  if (action === "reset") return "재설정 메일을 보내지 못했습니다. 이메일 주소를 확인하고 다시 시도해 주세요.";
   return action === "signup"
-    ? "Couldn't complete signup. Check what you entered and try again."
-    : "Couldn't log in. Check your email and password.";
+    ? "회원가입을 완료하지 못했습니다. 입력 내용을 확인하고 다시 시도해 주세요."
+    : "로그인하지 못했습니다. 이메일과 비밀번호를 확인해 주세요.";
 }
 
 async function signUp() {
@@ -185,10 +185,10 @@ async function signUp() {
     }
     if (!data.session) {
       passwordInput.value = "";
-      setNotice(authMessage, "We sent a confirmation email. Click the link in it, then log in.", "success");
+      setNotice(authMessage, "확인 메일을 보냈습니다. 메일의 링크를 누른 뒤 로그인해 주세요.", "success");
     }
   } catch {
-    setNotice(authMessage, "Couldn't reach the server. Check the address and try again.", "info");
+    setNotice(authMessage, "서버에 연결하지 못했습니다. 주소를 확인하고 다시 시도해 주세요.", "info");
   } finally {
     setAuthBusy(false);
   }
@@ -210,7 +210,7 @@ async function signIn(event) {
     }
     passwordInput.value = "";
   } catch {
-    setNotice(authMessage, "Couldn't reach the server. Check the address and try again.", "info");
+    setNotice(authMessage, "서버에 연결하지 못했습니다. 주소를 확인하고 다시 시도해 주세요.", "info");
   } finally {
     setAuthBusy(false);
   }
@@ -220,7 +220,7 @@ async function sendPasswordReset() {
   if (!supabase || authBusy) return;
   const email = emailInput.value.trim();
   if (!email || !emailInput.checkValidity()) {
-    setNotice(authMessage, "First enter the email of the account whose password you want to reset.", "info");
+    setNotice(authMessage, "비밀번호를 재설정할 계정의 이메일을 먼저 입력해 주세요.", "info");
     emailInput.focus();
     return;
   }
@@ -234,11 +234,11 @@ async function sendPasswordReset() {
     }
     setNotice(
       authMessage,
-      "If this email is registered, a password reset email is on its way. Click the link in it to set a new password.",
+      "등록된 이메일이라면 비밀번호 재설정 메일이 발송됩니다. 메일의 링크로 새 비밀번호를 설정하세요.",
       "success"
     );
   } catch {
-    setNotice(authMessage, "Couldn't reach the server. Check the address and try again.", "info");
+    setNotice(authMessage, "서버에 연결하지 못했습니다. 주소를 확인하고 다시 시도해 주세요.", "info");
   } finally {
     setAuthBusy(false);
   }
@@ -248,7 +248,7 @@ async function saveNewPassword(event) {
   event.preventDefault();
   if (!supabase || resetButton.disabled || !resetForm.reportValidity()) return;
   if (newPasswordInput.value !== newPasswordCheck.value) {
-    setNotice(resetMessage, "The two passwords don't match.", "info");
+    setNotice(resetMessage, "두 비밀번호가 일치하지 않습니다.", "info");
     newPasswordCheck.focus();
     return;
   }
@@ -265,9 +265,9 @@ async function saveNewPassword(event) {
     newPasswordCheck.value = "";
     if (nextPath && returnToApp()) return;
     showSignedIn(data.user);
-    setNotice(sessionMessage, "New password saved. Use it the next time you log in.", "success");
+    setNotice(sessionMessage, "새 비밀번호를 저장했습니다. 다음 로그인부터 사용하세요.", "success");
   } catch {
-    setNotice(resetMessage, "Couldn't reach the server. Please try again.", "info");
+    setNotice(resetMessage, "서버에 연결하지 못했습니다. 다시 시도해 주세요.", "info");
   } finally {
     resetButton.disabled = false;
   }
@@ -278,9 +278,9 @@ async function signOut() {
   logoutButton.disabled = true;
   try {
     const { error } = await supabase.auth.signOut();
-    if (error) setNotice(sessionMessage, "Couldn't log out. Please try again.", "info");
+    if (error) setNotice(sessionMessage, "로그아웃하지 못했습니다. 다시 시도해 주세요.", "info");
   } catch {
-    setNotice(sessionMessage, "Couldn't log out. Please try again.", "info");
+    setNotice(sessionMessage, "로그아웃하지 못했습니다. 다시 시도해 주세요.", "info");
   } finally {
     logoutButton.disabled = false;
   }
@@ -289,17 +289,17 @@ async function signOut() {
 function boot() {
   const { url, key, incomplete, secret } = readConfig();
   if (secret) {
-    setNotice(setupMessage, "Use only the public Publishable key. Secret keys are not used.", "info");
+    setNotice(setupMessage, "공개 Publishable 키만 사용하세요. Secret 키는 쓰지 않습니다.", "info");
     lockAuthForm();
     return;
   }
   if (!url.startsWith("https://") || url.includes("YOUR_PROJECT_REF")) {
-    setNotice(setupMessage, "Add the Project URL and Publishable key to config.js, then reload.", "info");
+    setNotice(setupMessage, "config.js에 Project URL과 Publishable 키를 넣은 뒤 새로고침하세요.", "info");
     lockAuthForm();
     return;
   }
   if (incomplete) {
-    setNotice(setupMessage, "Put the public key in the Publishable key field of config.js, then reload.", "info");
+    setNotice(setupMessage, "config.js의 Publishable 키 칸에 공개 키를 넣은 뒤 새로고침하세요.", "info");
     lockAuthForm();
     return;
   }
@@ -321,7 +321,7 @@ function boot() {
       showSignedOut();
       if (arrivedFromBrokenLink && !emailLinkNoted) {
         emailLinkNoted = true;
-        setNotice(authMessage, "The email link has expired or was already used. Please request a new email.", "info");
+        setNotice(authMessage, "이메일 링크가 만료되었거나 이미 사용되었습니다. 새 메일을 요청해 주세요.", "info");
       }
       return;
     }

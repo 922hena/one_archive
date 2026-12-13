@@ -69,7 +69,7 @@ document.addEventListener("click", (event) => {
   notify(t("preview.locked"));
 }, true);
 
-setLocale("en");
+setLocale("ko");
 translateDom();
 const ctx = {
   db: previewDb,

@@ -1,16 +1,16 @@
 <!doctype html>
-<html lang="en">
+<html lang="ko">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="description" content="Sign up or log in to YEAR SCORE." />
+  <meta name="description" content="YEAR SCORE 회원가입 또는 로그인." />
   <meta name="theme-color" content="#ffffff" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-title" content="YEAR SCORE" />
   <link rel="manifest" href="/manifest.webmanifest" />
   <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
-  <title>YEAR SCORE — Log in</title>
+  <title>YEAR SCORE — 로그인</title>
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
   <link rel="stylesheet" href="styles.css" />
@@ -23,64 +23,64 @@
       <a class="wordmark" href="index.html" aria-label="YEAR SCORE — About">
         <span>YEAR</span><span>SCORE</span>
       </a>
-      <a class="quiet-link" href="index.html">About</a>
+      <a class="quiet-link" href="index.html">소개</a>
     </div>
   </header>
 
   <main id="main" class="schedule-main">
     <div class="shell schedule-layout">
       <div class="schedule-intro">
-        <p class="eyebrow">ACCOUNT</p>
-        <h1>Log in</h1>
-        <p class="schedule-lead">Sign in with your email and password, or create an account.</p>
+        <p class="eyebrow">계정</p>
+        <h1>로그인</h1>
+        <p class="schedule-lead">이메일과 비밀번호로 로그인하거나, 새 계정을 만드세요.</p>
         <p id="account-line" class="account-line" hidden></p>
-        <button id="logout-button" class="text-button" type="button" hidden>Log out</button>
+        <button id="logout-button" class="text-button" type="button" hidden>로그아웃</button>
       </div>
 
       <div class="schedule-panels">
         <p id="setup-message" class="notice" hidden></p>
 
         <section id="auth-panel" class="panel-card" aria-labelledby="auth-title">
-          <h2 id="auth-title">Log in</h2>
+          <h2 id="auth-title">로그인</h2>
           <form id="auth-form">
             <label class="field">
-              <span>Email</span>
+              <span>이메일</span>
               <input id="email" name="email" type="email" autocomplete="email" required />
             </label>
             <label class="field">
-              <span>Password</span>
+              <span>비밀번호</span>
               <input id="password" name="password" type="password" autocomplete="current-password" minlength="6" required />
             </label>
             <div class="form-actions">
-              <button id="login-button" class="primary-button" type="submit">Log in</button>
-              <button id="signup-button" class="secondary-button" type="button">Sign up</button>
-              <button id="forgot-button" class="text-button" type="button">Forgot password?</button>
+              <button id="login-button" class="primary-button" type="submit">로그인</button>
+              <button id="signup-button" class="secondary-button" type="button">회원가입</button>
+              <button id="forgot-button" class="text-button" type="button">비밀번호를 잊으셨나요?</button>
             </div>
           </form>
           <p id="auth-message" class="notice" role="status" hidden></p>
         </section>
 
         <section id="reset-panel" class="panel-card" aria-labelledby="reset-title" hidden>
-          <h2 id="reset-title">New password</h2>
+          <h2 id="reset-title">새 비밀번호</h2>
           <form id="reset-form">
             <label class="field">
-              <span>New password</span>
+              <span>새 비밀번호</span>
               <input id="new-password" type="password" autocomplete="new-password" minlength="6" required />
             </label>
             <label class="field">
-              <span>Confirm new password</span>
+              <span>새 비밀번호 확인</span>
               <input id="new-password-check" type="password" autocomplete="new-password" minlength="6" required />
             </label>
             <div class="form-actions">
-              <button id="reset-button" class="primary-button" type="submit">Save new password</button>
+              <button id="reset-button" class="primary-button" type="submit">새 비밀번호 저장</button>
             </div>
           </form>
           <p id="reset-message" class="notice" role="status" hidden></p>
         </section>
 
         <section id="session-panel" class="panel-card" aria-labelledby="session-title" hidden>
-          <h2 id="session-title">Signed in</h2>
-          <a id="app-link" class="primary-button" href="app.html">Open the app</a>
+          <h2 id="session-title">로그인됨</h2>
+          <a id="app-link" class="primary-button" href="app.html">앱 열기</a>
           <p id="session-message" class="notice" role="status" hidden></p>
         </section>
       </div>
