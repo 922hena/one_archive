@@ -1,4 +1,4 @@
-import { t } from "../i18n.js";
+import { getLocale, t } from "../i18n.js";
 import { formatShortDate, formatTime, todayIso } from "../format.js";
 import { sortedParts } from "../music-parts.js";
 import { h, actionMenu, createDialog, errorMessage, notify, setBusy, displayScoreTitle, hasScoreFile, infoOnlyTag } from "../ui.js";
@@ -552,7 +552,7 @@ export async function renderSearch(container, ctx, { query = "" } = {}) {
   function liturgyPanel() {
     const seasons = checkGroup(
       t("search.seasons"),
-      SEASONS.map((code) => ({ value: code, label: t(`liturgy.season.${code}`), lang: "en" })),
+      SEASONS.map((code) => ({ value: code, label: t(`liturgy.season.${code}`), lang: getLocale() === "ko" ? "ko" : "en" })),
       state.seasons,
       (values) => {
         state.seasons = values;

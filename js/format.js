@@ -1,4 +1,4 @@
-import { t } from "./i18n.js";
+import { getLocale, t } from "./i18n.js";
 
 export const APP_TIME_ZONE = "Asia/Seoul";
 
@@ -170,8 +170,11 @@ export function liturgyLabel(name, colorCode) {
   return colorCode ? `${name} (${colorAbbr(colorCode)})` : name;
 }
 
-// English title once one is stored; the Korean official title until then.
+// Korean UI shows the official Korean title; English locale keeps name_en when present.
 export function observanceTitle(observance) {
+  if (getLocale() === "ko" && observance?.name_ko) {
+    return { text: observance.name_ko, lang: "ko" };
+  }
   if (observance?.name_en) return { text: observance.name_en, lang: "en" };
   return { text: observance?.name_ko ?? "", lang: "ko" };
 }
