@@ -168,6 +168,13 @@ export function colorDot(code, swatch) {
   });
 }
 
+// External source link with a small exit arrow.
+export function sourceLink(url, label) {
+  const icon = h("span", { class: "source-ext", "aria-hidden": "true" });
+  icon.innerHTML = '<svg class="source-ext-icon" viewBox="0 0 24 24"><path d="M7 17 17 7M9 7h8v8"/></svg>';
+  return h("a", { class: "source-link", href: url, target: "_blank", rel: "noopener noreferrer" }, label, icon);
+}
+
 export function displayScoreTitle(score) {
   return score?.title?.trim() || score?.provisional_title || t("library.untitled");
 }

@@ -523,38 +523,44 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--oa-black); }
 .liturgy-line { font-size: 17px; line-height: 24px; font-weight: 600; color: var(--oa-black); }
 .liturgy-line.is-unknown { color: var(--muted); font-weight: 400; font-size: 14px; }
 .source { font-size: 12px; color: var(--muted); }
+.source-link { display: inline-flex; align-items: center; gap: 3px; }
+.source-ext { display: inline-flex; flex-shrink: 0; }
+.source-ext-icon { width: 11px; height: 11px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .list-row { min-height: 48px; }
 .list-row .time { color: var(--muted); }
 
 /* cards and calendar */
 .cal-card { border: 1px solid #D5D8DC; border-radius: 16px; padding: 20px; box-shadow: none; }
 @media (min-width: 768px) { .cal-card { padding: 24px; } }
-.cal-top { display: flex; align-items: baseline; gap: 12px; margin-bottom: 12px; }
-.cal-top .cal-title { margin: 0; }
-.cal-year { margin-left: auto; font-size: 17px; line-height: 24px; font-weight: 600; color: var(--oa-black); }
+.cal-top { display: flex; align-items: flex-start; gap: 12px; margin-bottom: 36px; }
+.cal-top-lead { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; min-width: 0; }
+.cal-top .cal-title { margin: 0; display: inline-flex; align-items: center; gap: 8px; }
+.cal-title-icon { width: 18px; height: 18px; flex-shrink: 0; }
+.cal-year { margin: 0; font-size: 21.25px; line-height: 30px; font-weight: 600; color: var(--oa-black); }
 .cal-head { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); align-items: center; gap: 0; margin-bottom: 12px; }
 .cal-arrows { grid-column: 1 / span 3; justify-self: start; display: inline-flex; gap: 4px; }
 @media (max-width: 360px) { .cal-arrows .icon-button { width: 40px; } }
-.cal-head .cal-month { grid-column: 4; justify-self: center; margin: 0; font-size: 20px; line-height: 28px; font-weight: 600; text-align: center; white-space: nowrap; }
+.cal-head .cal-month { grid-column: 4; justify-self: center; margin: 0; font-size: 40px; line-height: 48px; font-weight: 600; text-align: center; white-space: nowrap; }
 .ghost-button.cal-today { grid-column: 5 / span 3; justify-self: end; min-height: 44px; padding: 0 10px; font-size: 14px; }
 .cal-marks .color-dot { width: 9px; height: 9px; }
 .visually-hidden { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
-.cal-weekdays span { font-size: 12px; }
+.cal-weekdays span { font-size: 12.36px; }
 .cal-weekdays .is-sunday, .cal-day.is-sunday .cal-num { color: var(--oa-black); font-weight: 600; }
 .cal-day { min-height: 48px; border-radius: var(--radius); }
+.cal-day .cal-num { font-size: 14.42px; line-height: 21.63px; }
 .cal-day:hover { background: var(--oa-subtle); }
 .cal-day.is-selected { background: var(--oa-black); color: #fff; }
 .cal-day.is-selected .cal-num, .cal-day.is-selected.is-sunday .cal-num { color: #fff; }
-.cal-count { font-size: 11px; color: var(--muted); }
+.cal-count { font-size: 11.33px; color: var(--muted); }
 .cal-day.is-today:not(.is-selected) { box-shadow: inset 0 0 0 1px var(--oa-black); }
 .cal-body { display: block; }
 .cal-title { margin: 0 0 12px; font-size: 17px; line-height: 24px; font-weight: 600; }
 .today-area { margin-top: 20px; padding-top: 20px; border-top: 1px solid var(--oa-line); min-width: 0; }
 .today-label { margin: 0; font-size: 12px; line-height: 18px; font-weight: 600; letter-spacing: 0.08em; color: var(--muted); }
-.today-date { margin: 4px 0 0; font-size: 20px; line-height: 28px; font-weight: 600; color: var(--oa-black); }
-.today-liturgy { margin: 12px 0 0; display: flex; align-items: flex-start; gap: 8px; font-size: 18px; line-height: 26px; font-weight: 600; color: var(--oa-black); }
+.today-date { margin: 4px 0 0; font-size: 23px; line-height: 32px; font-weight: 600; color: var(--oa-black); }
+.today-liturgy { margin: 12px 0 0; display: flex; align-items: flex-start; gap: 8px; font-size: 32px; line-height: 44px; font-weight: 600; color: var(--oa-black); }
 .today-liturgy.is-unknown { font-size: 14px; line-height: 21px; font-weight: 400; color: var(--muted); }
-.today-liturgy .color-dot { width: 12px; height: 12px; margin-top: 7px; }
+.today-liturgy .color-dot { width: 14px; height: 14px; margin-top: 12px; }
 .today-liturgy .color-chip { vertical-align: 2px; }
 .color-chip { display: inline-flex; align-items: center; height: 24px; padding: 0 8px; border: 1px solid var(--oa-line); border-radius: 12px; font-size: 12px; font-weight: 500; color: var(--oa-text); }
 .today-masses { margin: 16px 0 0; }
@@ -657,6 +663,7 @@ button.music-title:hover { text-decoration: underline; text-underline-offset: 3p
 .layout-fields { display: grid; grid-template-columns: 1fr; gap: 0 16px; }
 .layout-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 24px; }
 .layout-parts { margin-top: 24px; }
+.layout-parts .parts-step { margin-bottom: 12px; font-size: 17px; line-height: 24px; }
 .layout-card .sheet-status { margin: 16px 0 0; }
 .layout-parts > h2 { margin: 0 0 12px; font-size: 17px; line-height: 24px; font-weight: 600; }
 @media (min-width: 768px) { .layout-fields { grid-template-columns: 1fr 1fr; } }

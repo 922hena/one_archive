@@ -10,6 +10,7 @@ export default {
     title: "Welcome",
     lead: "Your liturgical calendar, scores and Missae in one place.",
     calendarTitle: "Liturgical Calendar",
+    calendarTitleWithCycle: "Liturgical Calendar ({cycle})",
     today: "TODAY",
     selected: "SELECTED DATE",
     addMass: "+ Add",
@@ -26,7 +27,7 @@ export default {
     historyHint: "Records by date"
   },
   nav: {
-    home: "Calendar",
+    home: "Home",
     repertoire: "Score Library",
     search: "Search",
     mass: "Missa",
@@ -87,6 +88,11 @@ export default {
       ordinary: "Ordinary Time",
       lent: "Lent",
       easter: "Easter Time"
+    },
+    sundayCycle: {
+      a: "Year A",
+      b: "Year B",
+      c: "Year C"
     }
   },
   calendar: {
@@ -102,7 +108,7 @@ export default {
     massesHead: "Missae",
     pageTitle: "Missa",
     layoutLink: "Music Parts",
-    newMass: "+ Add",
+    newMass: "+ Save Missa",
     noMasses: "",
     noTime: "No time",
     itemSummary: "{items} parts · {linked} linked"
@@ -156,7 +162,7 @@ export default {
     layoutNone: "Use Saved Parts",
     layoutNew: "+ New Selection",
     layoutName: "Selection name",
-    layoutNamePlaceholder: "Sunday",
+    layoutNamePlaceholder: "Sunday 6pm Mass",
     layoutNameRequired: "Enter a selection name.",
     layoutForRecurrence: "Choose saved parts or + New Selection to repeat this Missa.",
     selectAll: "Select all",
@@ -193,7 +199,7 @@ export default {
     editItems: "Select Parts",
     delete: "Delete",
     pageTitle: "Missa",
-    performMode: "Performance Mode",
+    performMode: "Practice Mode",
     performSoon: "Performance Mode is coming soon.",
     addScore: "+ Add Score",
     musicaMissae: "Music",
@@ -371,7 +377,7 @@ export default {
     newTitle: "New Selection",
     editTitle: "Edit Selection",
     name: "Selection name",
-    namePlaceholder: "e.g. Sunday",
+    namePlaceholder: "e.g. Sunday 6pm Mass",
     nameRequired: "Enter a selection name.",
     partsRequired: "Choose at least one part.",
     confirmLead: "‘{name}’ will be saved with these parts.",
@@ -816,7 +822,7 @@ export default {
     offlineDone: "Saved on this device. These files open without downloading again.",
     offlineRemoved: "Removed from this device.",
     offlineFailed: "Couldn't save on this device. Check the free space and try again.",
-    dateButton: "Performance Mode",
+    dateButton: "Practice Mode",
     chooseMass: "Choose a Missa",
     linkedScores: "{count} linked"
   },

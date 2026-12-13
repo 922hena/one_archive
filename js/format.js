@@ -62,6 +62,31 @@ export function formatShortDate(iso, { weekday = true } = {}) {
   return weekday ? `${date}(${weekdayShort(weekdayIndex(iso))})` : date;
 }
 
+// First Sunday of Advent (대림 제1주일): Sunday from Nov 27 through Dec 3.
+export function firstSundayOfAdvent(year) {
+  for (let day = 27; day <= 30; day++) {
+    const iso = toIsoDate(year, 11, day);
+    if (weekdayIndex(iso) === 0) return iso;
+  }
+  for (let day = 1; day <= 3; day++) {
+    const iso = toIsoDate(year, 12, day);
+    if (weekdayIndex(iso) === 0) return iso;
+  }
+  return toIsoDate(year, 11, 30);
+}
+
+// Sunday lectionary cycle starts on Advent I: Advent 2025=A, 2026=B, 2027=C, then repeats.
+export function sundayCycleCode(iso) {
+  const parts = parseIsoDate(iso);
+  if (!parts) return "a";
+  const dateIso = toIsoDate(parts.year, parts.month, parts.day);
+  const adventThisYear = firstSundayOfAdvent(parts.year);
+  const adventStart = dateIso >= adventThisYear ? adventThisYear : firstSundayOfAdvent(parts.year - 1);
+  const adventYear = parseIsoDate(adventStart).year;
+  const index = ((adventYear - 2025) % 3 + 3) % 3;
+  return ["a", "b", "c"][index];
+}
+
 export function formatMonthTitle(year, month) {
   return t("format.monthTitle", { year, month });
 }

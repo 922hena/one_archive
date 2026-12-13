@@ -9,10 +9,11 @@ import {
   monthGrid,
   observanceTitle,
   parseIsoDate,
+  sundayCycleCode,
   todayIso,
   weekdayShort
 } from "../format.js";
-import { h, colorDot, notify, createDialog, errorMessage } from "../ui.js";
+import { h, colorDot, notify, createDialog, errorMessage, sourceLink } from "../ui.js";
 import { openMassForm, massTitle, liturgyLine, liturgyText, openMassPerformance } from "./mass.js";
 import { linkedCount } from "../performance.js";
 
@@ -126,9 +127,21 @@ export function calendarCard(ctx, { year, month, selected, today, observancesByD
     return `#/${base}/${target.year}-${String(target.month).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
   };
 
+  const cycle = t(`liturgy.sundayCycle.${sundayCycleCode(selected)}`);
+  const titleText = heading ? t("home.calendarTitleWithCycle", { cycle }) : null;
+  const title = titleText
+    ? (() => {
+        const el = h("h2", { class: "cal-title" });
+        el.innerHTML = `<svg class="cal-title-icon tab-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>`;
+        el.append(document.createTextNode(titleText));
+        return el;
+      })()
+    : null;
   const top = h("div", { class: "cal-top" },
-    heading ? h("h2", { class: "cal-title", text: heading }) : null,
-    h("span", { class: "cal-year num", lang: "ko", "aria-hidden": "true", text: t("format.yearTitle", { year }) })
+    h("div", { class: "cal-top-lead" },
+      title,
+      h("span", { class: "cal-year num", lang: "ko", text: t("format.yearTitle", { year }) })
+    )
   );
 
   // Same 7 columns as the date grid, so the month sits exactly above Wednesday.
@@ -181,9 +194,11 @@ export function calendarCard(ctx, { year, month, selected, today, observancesByD
     )
   );
 
+  // cal-top (title/year) sits above both columns so TODAY starts on the month row line.
   return h("section", { class: base === "home" ? "cal-card is-home" : "cal-card", "aria-label": t("calendar.title") },
+    top,
     h("div", { class: "cal-body" },
-      h("div", { class: "cal-grid" }, top, head, weekdays, weeks, h("p", { class: "hint", text: t("calendar.legend") })),
+      h("div", { class: "cal-grid" }, head, weekdays, weeks, h("p", { class: "hint", text: t("calendar.legend") })),
       footer
     )
   );
@@ -228,25 +243,26 @@ function dayPanel(ctx, { selected, observances, masses, roles, layouts, venues }
     source
       ? h("p", { class: "source" },
           t("liturgy.sourcePrefix"), " ",
-          h("a", { href: source.source_url, target: "_blank", rel: "noopener noreferrer", text: t("liturgy.sourceName") })
+          sourceLink(source.source_url, t("liturgy.sourceName"))
         )
       : null,
     h("div", { class: "section-bar" },
       h("h2", { text: t("calendar.massesHead") }),
       h("div", { class: "section-actions" },
-      h("button", { type: "button", class: "ghost-button", onclick: () => performDate(ctx, masses, roles) }, t("perform.dateButton")),
-      h("button", {
-        type: "button",
-        class: "solid-button",
-        onclick: async () => {
-          const places = await ctx.db.venues().catch(() => []);
-          const savedId = await openMassForm(ctx, { date: selected, observances, roles, layouts, venues, places });
-          if (savedId) {
-            notify(t("mass.created"), "success");
-            ctx.navigate(`#/mass/${savedId}`);
+        h("a", { href: "#/layouts", class: "ghost-button" }, t("calendar.layoutLink")),
+        h("button", { type: "button", class: "ghost-button", onclick: () => performDate(ctx, masses, roles) }, t("perform.dateButton")),
+        h("button", {
+          type: "button",
+          class: "solid-button",
+          onclick: async () => {
+            const places = await ctx.db.venues().catch(() => []);
+            const savedId = await openMassForm(ctx, { date: selected, observances, roles, layouts, venues, places });
+            if (savedId) {
+              notify(t("mass.created"), "success");
+              ctx.navigate(`#/mass/${savedId}`);
+            }
           }
-        }
-      }, t("calendar.newMass"))
+        }, t("calendar.newMass"))
       )
     ),
     list
@@ -275,8 +291,7 @@ export async function renderCalendar(container, ctx, { date }) {
 
   container.append(
     h("section", { class: "page-head" },
-      h("h1", { text: t("calendar.pageTitle") }),
-      h("a", { href: "#/layouts", class: "ghost-button" }, t("calendar.layoutLink"))
+      h("h1", { text: t("calendar.pageTitle") })
     ),
     h("div", { class: "calendar-layout" },
       calendarCard(ctx, { year, month, selected, today, observancesByDate, massesByDate }),

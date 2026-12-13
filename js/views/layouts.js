@@ -38,7 +38,12 @@ export function roleViewLabel(role) {
   return ROLE_VIEW_KO[role.code] || role.name_ko || roleLabel(role);
 }
 
-// Default label in the rename box: Korean UI uses the view name; English keeps Latin/EN.
+// Rename box default: Latin only (name_la). Do not invent Latin when missing.
+function renameDefault(role) {
+  return roleLabel(role);
+}
+
+// List / confirm / Missa row label default: Korean view name in ko UI.
 function defaultPartName(role) {
   if (!role) return "";
   return getLocale() === "ko" ? roleViewLabel(role) : roleLabel(role);
@@ -61,7 +66,7 @@ function readDisplayName(inputValue, role) {
 function inputValueFor(role, displayName) {
   const custom = String(displayName ?? "").trim();
   if (custom && !isOfficialPartName(role, custom)) return custom;
-  return defaultPartName(role);
+  return renameDefault(role);
 }
 
 // List / confirm / Missa row label: custom memo, else Korean view name in ko UI.
@@ -72,14 +77,14 @@ export function partListLabel(role, displayName) {
 }
 
 // Music Parts editor: the official candidates in the official order.
-// Rows: check | number | Korean view name | rename box (Korean by default; custom memo optional).
+// Rows: check | number | Korean view name | rename box (Latin default; custom memo optional).
 // The chosen parts are saved in that order, numbered 1..n. selected: Map(role_id -> display_name|null).
-export function roleChecklist(roles, { selected = new Map(), locked = new Set(), labels = {} } = {}) {
+export function roleChecklist(roles, { selected = new Map(), locked = new Set(), labels = {}, title = null } = {}) {
   const text = { hint: "roles.hint", selectAll: "roles.selectAll", clearAll: "roles.clearAll", ...labels };
   const rows = roles.map((role) => {
     const isLocked = locked.has(role.id);
     const viewName = roleViewLabel(role);
-    const defaultName = defaultPartName(role);
+    const defaultName = renameDefault(role);
     const checkbox = h("input", {
       type: "checkbox",
       checked: selected.has(role.id) || isLocked,
@@ -123,7 +128,7 @@ export function roleChecklist(roles, { selected = new Map(), locked = new Set(),
     for (const row of rows) {
       if (row.checkbox.disabled) continue;
       row.checkbox.checked = map.has(row.role.id);
-      row.nameInput.value = map.has(row.role.id) ? inputValueFor(row.role, map.get(row.role.id)) : defaultPartName(row.role);
+      row.nameInput.value = map.has(row.role.id) ? inputValueFor(row.role, map.get(row.role.id)) : renameDefault(row.role);
       row.nameInput.disabled = !row.checkbox.checked;
       row.element.classList.toggle("is-off", !row.checkbox.checked);
     }
@@ -138,11 +143,14 @@ export function roleChecklist(roles, { selected = new Map(), locked = new Set(),
     }
   }
 
+  const headLabel = title
+    ? `${title}(${roles.length})`
+    : t("parts.candidatesHead", { count: roles.length });
   const element = h(
     "div",
     { class: "parts-editor" },
     h("div", { class: "role-checklist" },
-      h("h3", { class: "parts-step" }, t("parts.candidatesHead", { count: roles.length }), selectedCount),
+      h("h3", { class: "parts-step" }, h("span", { text: headLabel }), selectedCount),
       h("div", { class: "role-tools" },
         h("span", { class: "hint", text: text.hint ? t(text.hint) : "" }),
         h("button", { type: "button", class: "link-button", onclick: () => setAll(true) }, t(text.selectAll)),
@@ -551,7 +559,8 @@ export async function renderLayouts(container, ctx) {
 
   function showChecklist() {
     checklist = roleChecklist(roles, {
-      selected: layout ? layoutSelection(layout, roles) : new Map(roles.map((role) => [role.id, ""]))
+      selected: layout ? layoutSelection(layout, roles) : new Map(roles.map((role) => [role.id, ""])),
+      title: t("layouts.partes")
     });
     partsBox.replaceChildren(checklist.element);
   }
@@ -640,10 +649,7 @@ export async function renderLayouts(container, ctx) {
 
   container.append(
     h("section", { class: "page-head" },
-      h("div", {},
-        h("p", { class: "meta", text: t("layouts.title") }),
-        h("h1", { text: t("layouts.heading") })
-      )
+      h("h1", { text: t("layouts.heading") })
     ),
     h("section", { class: "layout-card" },
       h("div", { class: "layout-fields" },
@@ -651,7 +657,7 @@ export async function renderLayouts(container, ctx) {
         h("label", { class: "field" }, h("span", { text: t("layouts.name") }), nameInput)
       ),
       h("p", { class: "hint", text: t("layouts.lead") }),
-      h("div", { class: "layout-parts" }, h("h2", { text: t("layouts.partes") }), partsBox),
+      h("div", { class: "layout-parts" }, partsBox),
       status,
       h("div", { class: "layout-actions" }, saveButton, connectButton, deleteButton)
     ),

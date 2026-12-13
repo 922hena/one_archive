@@ -1,6 +1,6 @@
 import { t } from "../i18n.js";
 import { colorAbbr, colorSwatch, formatLongDate, formatTime, monthGrid, observanceTitle, parseIsoDate, todayIso } from "../format.js";
-import { h, colorDot } from "../ui.js";
+import { h, colorDot, sourceLink } from "../ui.js";
 import { calendarCard } from "./calendar.js";
 import { openUploadDialog } from "./library.js";
 import { massTitle } from "./mass.js";
@@ -55,7 +55,7 @@ function todayArea({ selected, today, observances, masses }) {
     source
       ? h("p", { class: "source" },
           t("liturgy.sourcePrefix"), " ",
-          h("a", { href: source.source_url, target: "_blank", rel: "noopener noreferrer", text: t("liturgy.sourceName") })
+          sourceLink(source.source_url, t("liturgy.sourceName"))
         )
       : null,
     list,
